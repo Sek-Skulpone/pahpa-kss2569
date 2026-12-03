@@ -1,7 +1,8 @@
 // สร้างรูปสรุปยอดร่วมทำบุญ (หลอดเทียบเป้าหมาย) สำหรับโพสต์ลง Facebook / LINE
-// วาดบน canvas ขนาด 1080×1080: ป้ายงานเต็มความกว้างด้านบน (มี QR ร่วมทำบุญอยู่ในป้ายแล้ว) + แผงหลอดยอดด้านล่าง
+// วาดบน canvas ขนาด 1080×1080: ป้ายงานเต็มความกว้างด้านบน (QR แจ้งยอดอยู่ขวาในป้ายแล้ว + เติม QR ธนาคารฝั่งซ้าย) + แผงหลอดยอดด้านล่าง
 const BANNER = new URL("../img/event-banner.jpg", import.meta.url).href;
 const W = 1080;
+const QR_BANK = new URL("../img/qr-payment.jpg", import.meta.url).href;
 const BANNER_H = Math.round((W * 960) / 1706); // ป้ายงาน 1706×960
 const GOLD = ["#fff7c2", "#f6d66b", "#d9a521"];
 
@@ -60,6 +61,46 @@ export async function renderGoalCard(d) {
   // ป้ายงาน (ถ้าโหลดไม่ได้ ใช้ชื่องานแทน)
   try {
     ctx.drawImage(await loadImg(BANNER), 0, 0, W, BANNER_H);
+    // กรอบ QR ธนาคาร (e-Donation) ฝั่งซ้าย แบบเดียวกับกรอบ QR ร่วมทำบุญฝั่งขวาของป้าย ไม่ทับป้ายเบอร์โทรด้านล่าง
+    const bank = await loadImg(QR_BANK).catch(() => null);
+    if (bank) {
+      const k = W / 1706;
+      const fw = 390 * k, fx = 8, fy = 256, fh = 545 - fy, hd = 62;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.35)";
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "#0047aa";
+      roundRect(ctx, fx, fy, fw, fh, 12);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#fff";
+      roundRect(ctx, fx + 8, fy + 8, fw - 16, hd - 8, 6);
+      ctx.fill();
+      ctx.fillStyle = "#0b1452";
+      fit(ctx, "สแกนโอนเงิน", fw - 40, 26, "500 {s}px Kanit");
+      ctx.fillText("สแกนโอนเงิน", fx + fw / 2, fy + 24);
+      fit(ctx, "e-Donation ลดหย่อนภาษี", fw - 40, 20, "500 {s}px Kanit");
+      ctx.fillText("e-Donation ลดหย่อนภาษี", fx + fw / 2, fy + 49);
+      const qy = fy + hd + 8, qh = fh - hd - 16;
+      ctx.fillStyle = "#fff";
+      roundRect(ctx, fx + 8, qy, fw - 16, qh, 6);
+      ctx.fill();
+      const [sx, sy, sw, sh] = [66, 517, 914, 864];
+      const sc = Math.min((fw - 36) / sw, (qh - 20) / sh);
+      ctx.drawImage(bank, sx, sy, sw, sh, fx + (fw - sw * sc) / 2, qy + (qh - sh * sc) / 2, sw * sc, sh * sc);
+    }
+    // เปลี่ยนหัวกรอบ QR ฝั่งขวาของป้าย เป็น "สแกนแจ้งยอดบริจาค"
+    {
+      const k = W / 1706;
+      const hx = 1328 * k, hy = 424 * k, hw = 354 * k, hh = 94 * k, cx = hx + hw / 2;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(hx, hy, hw, hh);
+      ctx.fillStyle = "#0b1452";
+      fit(ctx, "สแกนแจ้งยอดบริจาค", hw - 16, 26, "500 {s}px Kanit");
+      ctx.fillText("สแกนแจ้งยอดบริจาค", cx, hy + hh / 2 - 12);
+      fit(ctx, "แนบสลิป · รับป้ายขอบคุณ", hw - 16, 20, "500 {s}px Kanit");
+      ctx.fillText("แนบสลิป · รับป้ายขอบคุณ", cx, hy + hh / 2 + 15);
+    }
   } catch {
     ctx.fillStyle = goldFill(ctx, BANNER_H / 2 - 50, 100);
     fit(ctx, s.eventTitle || "", W - 160, 92, "500 {s}px Kanit");
@@ -123,7 +164,7 @@ export async function renderGoalCard(d) {
   ctx.textAlign = "center";
 
   const left = d.goal - d.raised;
-  const msg = left > 0 ? "สแกน QR บนป้าย ร่วมทำบุญได้เลย 🙏" : "🙏 ครบเป้าหมายแล้ว ขออนุโมทนาบุญ";
+  const msg = left > 0 ? "สแกนซ้าย = โอนเงิน · สแกนขวา = แจ้งยอดบริจาค" : "🙏 ครบเป้าหมายแล้ว ขออนุโมทนาบุญ";
   ctx.font = "500 32px Kanit";
   const pw = Math.min(W - 100, ctx.measureText(msg).width + 70);
   const py = W - 62;

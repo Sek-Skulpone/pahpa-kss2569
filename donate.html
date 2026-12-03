@@ -24,6 +24,14 @@
     .amount-input { font-size: 1.6rem !important; font-family: "Kanit"; text-align: center; }
     .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
     .check input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--green); flex: none; }
+    .paid-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 14px; }
+    .paid-choice button {
+      font: 500 1.1rem "Kanit"; padding: 14px 8px; border-radius: 14px; border: 2px solid var(--line);
+      background: #fff; color: var(--green-dark); cursor: pointer; line-height: 1.3;
+    }
+    .paid-choice button small { display: block; font: 400 .85rem "Sarabun"; color: var(--muted); }
+    .paid-choice button.on { background: var(--green); border-color: var(--green); color: #fff; }
+    .paid-choice button.on small { color: #e6f4ec; }
   </style>
 </head>
 <body>
@@ -63,8 +71,14 @@
 
       <div class="card">
         <h2><span class="step-num">3</span>ชำระเงิน</h2>
-        <div id="pay"></div>
+        <p class="hint" style="margin-top:0">ท่านโอนเงินแล้วหรือยัง?</p>
+        <div class="paid-choice" id="paid-choice">
+          <button type="button" data-paid="1">✅ โอนแล้ว<small>ไปแนบสลิปเลย</small></button>
+          <button type="button" data-paid="0">💳 ยังไม่ได้โอน<small>แสดง QR ธนาคาร</small></button>
+        </div>
+        <div id="pay" hidden></div>
         <div id="summary" hidden></div>
+        <div id="slip-box" hidden>
         <h3>แนบสลิปการโอนเงิน <span class="opt" style="font-size:.85rem;color:var(--muted);font-weight:400">(ไม่บังคับ)</span></h3>
         <div class="upload">
           <input id="slip-input" type="file" accept="image/*">
@@ -72,6 +86,7 @@
           <div id="slip-preview" class="preview"></div>
         </div>
         <div id="slip-status" class="slip-status"></div>
+        </div>
       </div>
 
       <div class="card" id="sign-card">
@@ -96,10 +111,21 @@
   </div></div>
 
   <script type="module">
-    import { initOrderPage } from "./assets/js/order-form.js?v=25";
+    import { initOrderPage } from "./assets/js/order-form.js?v=26";
     import { $, $$, baht, watchDonationGoal } from "./assets/js/common.js?v=25";
 
     const amt = () => Math.round((parseFloat($("#f-amount").value) || 0) * 100) / 100;
+
+    // โอนแล้ว → ซ่อน QR แสดงช่องแนบสลิปทันที · ยังไม่โอน → แสดง QR ธนาคารให้บันทึกไปจ่ายเหมือนเดิม
+    let paid = null;
+    function setPaid(v, scroll) {
+      paid = v;
+      $$("#paid-choice button").forEach((b) => b.classList.toggle("on", b.dataset.paid === (v === null ? "" : v ? "1" : "0")));
+      $("#pay").hidden = v !== false;
+      $("#slip-box").hidden = v === null;
+      if (scroll) (v ? $("#slip-box") : $("#pay")).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    $$("#paid-choice button").forEach((b) => (b.onclick = () => setPaid(b.dataset.paid === "1", true)));
 
     initOrderPage({
       type: "donation",
@@ -123,8 +149,8 @@
         $("#form").addEventListener("change", pub);
         setTimeout(pub);
       },
-      getState: () => ({ amount: $("#f-amount").value }),
-      setState: (st) => { $("#f-amount").value = st.amount || ""; $("#f-amount").oninput(); },
+      getState: () => ({ amount: $("#f-amount").value, paid }),
+      setState: (st) => { $("#f-amount").value = st.amount || ""; $("#f-amount").oninput(); if (st.paid != null) setPaid(st.paid); },
       calc() {
         const a = amt();
         return { lines: a > 0 ? [["ร่วมทำบุญ", a]] : [], subtotal: a, error: a > 0 ? "" : "กรุณาระบุจำนวนเงินที่ร่วมทำบุญ" };

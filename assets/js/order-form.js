@@ -90,6 +90,7 @@ export async function initOrderPage(opts) {
   async function setSlip(file) {
     slipFile = file;
     slipInfo = null;
+    if (file) $("#slip-box")?.removeAttribute("hidden");
     const st = $("#slip-status");
     st.className = "slip-status";
     st.textContent = "";

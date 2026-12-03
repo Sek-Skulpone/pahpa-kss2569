@@ -10,7 +10,7 @@ import {
 } from "./common.js?v=25";
 import { SHIRT_SIZES, DEFAULT_SETTINGS } from "./config.js?v=25";
 import { renderThanksCard, canvasToBlob, saveImage } from "./thanks-card.js?v=25";
-import { renderGoalCard } from "./goal-card.js?v=25";
+import { renderGoalCard } from "./goal-card.js?v=26";
 import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
 
 setupBanner();
