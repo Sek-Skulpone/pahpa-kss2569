@@ -70,7 +70,7 @@
       </div>
 
       <div class="card">
-        <h2><span class="step-num">3</span>ชำระเงิน</h2>
+        <h2><span class="step-num">3</span>โอนร่วมทำบุญ</h2>
         <p class="hint" style="margin-top:0">ท่านโอนเงินแล้วหรือยัง?</p>
         <div class="paid-choice" id="paid-choice">
           <button type="button" data-paid="1">✅ โอนแล้ว<small>ไปแนบสลิปเลย</small></button>
@@ -111,7 +111,7 @@
   </div></div>
 
   <script type="module">
-    import { initOrderPage } from "./assets/js/order-form.js?v=26";
+    import { initOrderPage } from "./assets/js/order-form.js?v=27";
     import { $, $$, baht, watchDonationGoal } from "./assets/js/common.js?v=25";
 
     const amt = () => Math.round((parseFloat($("#f-amount").value) || 0) * 100) / 100;
@@ -136,6 +136,7 @@
       reviewCard: "#sign-card",
       optionalSlip: true,
       optionalName: true,
+      payVerb: "โอน",
       successTitle: "ขออนุโมทนาบุญ",
       onReady(s, refresh) {
         watchDonationGoal($("#goal"), s);
@@ -165,6 +166,10 @@
         };
       },
     });
+    // ข้อความในกล่อง QR (ใช้ร่วมกับหน้าอื่น) เปลี่ยนเฉพาะหน้านี้: ไม่ใช้คำว่า "ชำระ/จ่าย"
+    $(".pay-amount").firstChild.textContent = "ยอดโอนร่วมทำบุญ ";
+    $("#btn-payapp").textContent = "💾 บันทึก QR ไปโอนในแอปธนาคาร";
+    $("#pay .hint").innerHTML = "บันทึกรูป QR แล้วสแกนจากอัลบั้มในแอปธนาคาร<br>โอนเสร็จแล้วกลับมาหน้านี้เพื่อแนบสลิป";
   </script>
 </body>
 </html>

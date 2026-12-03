@@ -33,6 +33,7 @@ const store = {
  * opts.successTitle
  * opts.photoInput  ช่องแนบรูปผู้บริจาค (ไม่บังคับ)
  * opts.optionalSlip / opts.optionalName  ไม่บังคับแนบสลิป / กรอกชื่อ (ใช้กับการบริจาค)
+ * opts.payVerb     คำที่ใช้แทน "จ่าย" ในหน้าต่างชำระเงิน (หน้าร่วมทำบุญใช้ "โอน") ไม่ใส่ = "จ่าย" เหมือนเดิม
  * opts.payAtSchool ให้เลือก "ชำระเงินสดที่ รร." ได้ (ไม่ต้องแนบสลิป, ต้องรับของที่ รร.)
  */
 export async function initOrderPage(opts) {
@@ -41,6 +42,7 @@ export async function initOrderPage(opts) {
   const AWAIT_KEY = "awaitpay_" + opts.type;
   const PHOTO_KEY = "photo_" + opts.type;
   const qrSrc = PAYMENT_QR[opts.type];
+  const V = opts.payVerb || "จ่าย";
 
   const prefixSel = $("#f-prefix");
   prefixSel?.append(...NAME_PREFIXES.map((p) => new Option(p, p)));
@@ -206,7 +208,7 @@ export async function initOrderPage(opts) {
       if (!blob) return false;
       const file = new File([blob], "QR-ผ้าป่า-kss2569.jpg", { type: blob.type || "image/jpeg" });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "QR ชำระเงิน" });
+        await navigator.share({ files: [file], title: opts.payVerb ? "QR ร่วมทำบุญ" : "QR ชำระเงิน" });
         return true;
       }
       const a = document.createElement("a");
@@ -225,16 +227,16 @@ export async function initOrderPage(opts) {
     sheet.innerHTML = `
       <div class="pay-panel">
         <button class="pay-close" aria-label="ปิด">×</button>
-        <h2>จ่ายผ่านแอปธนาคาร</h2>
+        <h2>${V}ผ่านแอปธนาคาร</h2>
         <div class="pay-steps">
           <div class="pay-step"><b>1</b><div>${saved ? "บันทึกรูป QR แล้ว ✓" : "บันทึกรูป QR ลงเครื่อง"}
             <span class="hint">(ถ้าไม่พบในอัลบั้ม กดค้างที่รูปด้านล่างแล้วเลือก "บันทึกรูป")</span><br>
             <img src="${qrSrc}" alt="QR พร้อมเพย์" style="width:140px;margin-top:6px;border-radius:8px"></div></div>
           <div class="pay-step"><b>2</b><div>เปิดแอปธนาคารของท่าน กด <u>สแกน</u> → <u>เลือกรูปจากอัลบั้ม</u> → เลือกรูป QR</div></div>
           <div class="pay-step"><b>3</b><div>ใส่ยอด <strong class="pay-amt">${baht(current.total)}</strong> บาท <span class="hint">(คัดลอกไว้ให้แล้ว)</span></div></div>
-          <div class="pay-step"><b>4</b><div>จ่ายเสร็จ <u>กลับมาที่หน้านี้</u> แล้วแนบสลิป</div></div>
+          <div class="pay-step"><b>4</b><div>${V}เสร็จ <u>กลับมาที่หน้านี้</u> แล้วแนบสลิป</div></div>
         </div>
-        <button type="button" class="btn btn-primary btn-block btn-lg" id="ps-done">จ่ายเสร็จแล้ว แนบสลิป</button>
+        <button type="button" class="btn btn-primary btn-block btn-lg" id="ps-done">${V}เสร็จแล้ว แนบสลิป</button>
       </div>`;
     document.body.append(sheet);
     const close = () => sheet.remove();
@@ -251,15 +253,15 @@ export async function initOrderPage(opts) {
     m.innerHTML = `
       <div class="pay-panel" style="text-align:center">
         <div style="font-size:3rem">🧾</div>
-        <h2>ชำระเงินเรียบร้อยแล้วใช่ไหม?</h2>
+        <h2>${opts.payVerb ? V + "เงิน" : "ชำระเงิน"}เรียบร้อยแล้วใช่ไหม?</h2>
         <p>ยอด <strong class="pay-amt">${baht(current.total)}</strong> บาท<br>
         <span class="hint">แอปธนาคารจะบันทึกสลิปไว้ในอัลบั้มรูปอัตโนมัติ</span></p>
         <label class="btn btn-primary btn-block btn-lg" style="position:relative;margin:0">
           📎 แนบสลิปและยืนยัน
           <input type="file" accept="image/*" id="rm-slip" style="position:absolute;inset:0;opacity:0">
         </label>
-        ${opts.optionalSlip ? '<button type="button" class="btn btn-gold btn-block" id="rm-noslip" style="margin-top:10px">จ่ายแล้ว ยืนยันโดยไม่แนบสลิป</button>' : ""}
-        <button type="button" class="btn btn-outline btn-block" id="rm-later" style="margin-top:10px">ยังไม่ได้จ่าย</button>
+        ${opts.optionalSlip ? '<button type="button" class="btn btn-gold btn-block" id="rm-noslip" style="margin-top:10px">' + V + 'แล้ว ยืนยันโดยไม่แนบสลิป</button>' : ""}
+        <button type="button" class="btn btn-outline btn-block" id="rm-later" style="margin-top:10px">ยังไม่ได้${V}</button>
       </div>`;
     document.body.append(m);
     $("#rm-later", m).onclick = () => { store.del(AWAIT_KEY); m.remove(); };
