@@ -51,7 +51,7 @@
       <h2>👕 เสื้อผ้าป่าเพื่อการศึกษา</h2>
       <img src="assets/img/shirt.jpg" alt="ตัวอย่างเสื้อผ้าป่า" class="zoomable" style="border-radius:12px">
       <p>เสื้อคอโปโล สีเขียว ตัดเหลืองทอง เนื้อผ้าโพลีเอสเตอร์ (เม็ดข้าวโพด) ใส่สบาย ราคาตัวละ <strong data-s="shirtPrice">300</strong> บาท</p>
-      <a href="shirt.html" class="btn btn-primary btn-block">สั่งจองเสื้อ</a>
+      <a href="shirt.html" class="btn btn-primary btn-block" id="b-shirt">สั่งจองเสื้อ</a>
     </div>
 
     <div class="card">
@@ -81,7 +81,12 @@
     const s = await loadSettings();
     fillEventText(s);
     watchDonationGoal($("#goal"), s);
-    if (!s.openShirt) $("#m-shirt").classList.add("closed");
+    if (!s.openShirt) {
+      $("#m-shirt").classList.add("closed");
+      $("#m-shirt .d").textContent = "ปิดรับสั่งจองแล้ว";
+      $("#b-shirt").outerHTML = `<div class="alert alert-info" style="text-align:center;margin-bottom:0"><strong>ปิดรับสั่งจองเสื้อแล้ว</strong><br>ขออนุโมทนาบุญทุกท่านที่ร่วมสั่งจองเสื้อผ้าป่า 🙏</div>`;
+      $("#goal").insertAdjacentHTML("beforebegin", `<div class="alert alert-info" style="text-align:center">📢 <strong>ปิดรับสั่งจองเสื้อผ้าป่าแล้ว</strong> ขออนุโมทนาบุญทุกท่าน 🙏</div>`);
+    }
     if (!s.openTicket) $("#m-ticket").classList.add("closed");
     if (!s.openDonate) $("#m-donate").classList.add("closed");
     $$(".zoomable").forEach((img) => img.addEventListener("click", () => {
