@@ -13,7 +13,7 @@ import { renderThanksCard, canvasToBlob, saveImage } from "./thanks-card.js?v=25
 import { renderGoalCard } from "./goal-card.js?v=26";
 import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
 import { renderReconcile } from "./reconcile.js?v=1";
-import { renderSchools } from "./schools.js?v=1";
+import { renderSchools } from "./schools.js?v=2";
 
 setupBanner();
 // เก็บสถานะเข้าระบบใน localStorage (ไม่ใช้ IndexedDB ที่อาจค้างในบางเบราว์เซอร์)

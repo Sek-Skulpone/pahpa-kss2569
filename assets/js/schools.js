@@ -18,6 +18,7 @@ const isPaid = (o) => o.status === "verified" || o.status === "delivered";
 function schoolOf(o) {
   if (o.type !== "donation" || o.status === "rejected") return "";
   if (o.donorType === "school") return fullSchool(o.schoolName || o.fullName);
+  if (o.donorType) return ""; // เช่น "group" = ครู/บุคลากรรวมกันโอน — นับแยก ไม่ใช่ยอดในนามโรงเรียน
   // เช่น "โรงเรียนดงมะไฟวิทยา" หรือ "ครูและบุคลากร โรงเรียนโพนงามศึกษา"
   const m = String(o.fullName || "").match(/(?:^|\s)(โรงเรียน|รร\.)\s*(\S+)/);
   if (m) return fullSchool(m[2]);
