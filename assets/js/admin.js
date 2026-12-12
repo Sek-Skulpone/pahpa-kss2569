@@ -13,7 +13,8 @@ import { renderThanksCard, canvasToBlob, saveImage } from "./thanks-card.js?v=25
 import { renderGoalCard } from "./goal-card.js?v=26";
 import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
 import { renderReconcile } from "./reconcile.js?v=1";
-import { renderSchools } from "./schools.js?v=2";
+import { renderSchools } from "./schools.js?v=3";
+import { sourcesChartHtml, bindSourcesChart } from "./sources-chart.js?v=1";
 
 setupBanner();
 // เก็บสถานะเข้าระบบใน localStorage (ไม่ใช้ IndexedDB ที่อาจค้างในบางเบราว์เซอร์)
@@ -233,6 +234,7 @@ function renderOverview() {
       ${stat("📦 รอส่งไปรษณีย์", postWaiting, "รายการที่ชำระแล้วแต่ยังไม่ส่ง")}
       ${stat("🏫 รอรับที่โรงเรียน", schoolWaiting, "รายการที่ชำระแล้วแต่ยังไม่รับ")}
     </div>
+    ${sourcesChartHtml(orders)}
     <div class="card">
       <h2>สรุปจำนวนเสื้อแยกไซส์</h2>
       ${sizeRows.length ? `<table class="tbl">
@@ -263,6 +265,7 @@ function renderOverview() {
         </tbody>
       </table>
     </div>`;
+  bindSourcesChart($("#tab-overview"));
 }
 
 // รูปสรุปยอดร่วมทำบุญ สำหรับโพสต์ลงโซเชียล

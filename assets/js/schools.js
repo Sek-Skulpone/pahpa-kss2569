@@ -15,7 +15,7 @@ const fullSchool = (s) => (s ? "โรงเรียน" + baseName(s) : "");
 const isPaid = (o) => o.status === "verified" || o.status === "delivered";
 
 /** ชื่อโรงเรียนของรายการนี้ (ว่าง = ไม่ใช่ยอดจากโรงเรียน) */
-function schoolOf(o) {
+export function schoolOf(o) {
   if (o.type !== "donation" || o.status === "rejected") return "";
   if (o.donorType === "school") return fullSchool(o.schoolName || o.fullName);
   if (o.donorType) return ""; // เช่น "group" = ครู/บุคลากรรวมกันโอน — นับแยก ไม่ใช่ยอดในนามโรงเรียน

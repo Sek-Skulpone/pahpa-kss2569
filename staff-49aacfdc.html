@@ -131,6 +131,21 @@
     .ledger input.inbook { width: 18px; height: 18px; }
     .ledger-total strong { font-size: 1.3rem; }
     .goal .goal-raised { font-size: 1.5rem; }
+    /* แผนภูมิวงกลม เงินมาจากไหน */
+    .src-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+    .src-donut { position: relative; width: 210px; max-width: 100%; flex: none; margin: 0; }
+    @media (max-width: 560px) { .src-donut { margin: 0 auto; } }
+    .src-donut svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    .src-donut path { cursor: pointer; transition: opacity .15s; }
+    .src-donut path.dim { opacity: .35; }
+    .src-donut .c-l { font-size: 11px; fill: var(--muted); }
+    .src-donut .c-v { font-size: 18px; font-weight: 700; fill: var(--text); }
+    .src-tip { position: absolute; z-index: 5; pointer-events: none; white-space: pre-line; background: #1f2a24; color: #fff;
+      font-size: .82rem; line-height: 1.35; padding: 6px 9px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.18); max-width: 220px; }
+    .src-legend { flex: 1 1 320px; width: auto; max-width: 620px; }
+    .src-legend .r { text-align: right; white-space: nowrap; }
+    .src-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+    .src-legend tr.muted td { color: var(--muted); }
   </style>
 </head>
 <body>
@@ -197,6 +212,6 @@
   <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-  <script type="module" src="assets/js/admin.js?v=28"></script>
+  <script type="module" src="assets/js/admin.js?v=29"></script>
 </body>
 </html>
