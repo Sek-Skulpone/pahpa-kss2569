@@ -75,6 +75,11 @@ service cloud.firestore {
       allow list, delete: if isAdmin();
     }
 
+    // ร้านค้าในงาน (มีชื่อ/เบอร์ผู้ติดต่อ — เฉพาะแอดมิน)
+    match /shops/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // รายนามผู้ร่วมทำบุญที่แสดงต่อสาธารณะ (แอดมินเป็นผู้เพิ่มเมื่อตรวจสลิปแล้ว)
     match /publicDonors/{id} {
       allow read: if true;

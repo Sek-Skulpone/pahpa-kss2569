@@ -14,6 +14,7 @@ import { renderGoalCard } from "./goal-card.js?v=26";
 import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
 import { renderReconcile } from "./reconcile.js?v=1";
 import { renderSchools } from "./schools.js?v=3";
+import { renderShops } from "./shops.js?v=1";
 import { sourcesChartHtml, bindSourcesChart } from "./sources-chart.js?v=1";
 
 setupBanner();
@@ -175,12 +176,14 @@ function render() {
   $("#tab-ledger").hidden = currentTab !== "ledger";
   $("#tab-recon").hidden = currentTab !== "recon";
   $("#tab-schools").hidden = currentTab !== "schools";
+  $("#tab-shops").hidden = currentTab !== "shops";
   $("#tab-list").hidden = !["shirt", "ticket", "donation"].includes(currentTab);
   if (currentTab === "overview") renderOverview();
   else if (currentTab === "settings") renderSettings();
   else if (currentTab === "ledger") renderLedger($("#tab-ledger"), { orders, isPaid, settings, syncPublicDonor, openModal, closeModal });
   else if (currentTab === "recon") renderReconcile($("#tab-recon"), { orders, syncPublicDonor, openModal, closeModal, openOrder, statusBy: () => auth.currentUser?.email || "เจ้าหน้าที่" });
   else if (currentTab === "schools") renderSchools($("#tab-schools"), { orders, settings, syncPublicDonor, openModal, closeModal, openOrder, statusBy: () => auth.currentUser?.email || "เจ้าหน้าที่" });
+  else if (currentTab === "shops") renderShops($("#tab-shops"), { openModal, closeModal, statusBy: () => auth.currentUser?.email || "เจ้าหน้าที่" });
   else renderList();
 }
 
