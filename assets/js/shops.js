@@ -64,8 +64,10 @@ function draw() {
   $("#sh-stats").innerHTML = `
     <div class="stat"><div class="l">ล็อกที่จองแล้ว</div><div class="v">${used.size} / ${LOTS}</div><div class="s">ว่าง ${Math.max(LOTS - used.size, 0)} ล็อก</div></div>
     <div class="stat"><div class="l">จำนวนร้าน</div><div class="v">${shops.length}</div><div class="s">ร้าน</div></div>
-    <div class="stat gold"><div class="l">ค่าที่ทั้งหมด</div><div class="v">${baht(fee)}</div><div class="s">บาท</div></div>
-    <div class="stat"><div class="l">รับเงินแล้ว</div><div class="v">${baht(paid)}</div><div class="s">${unpaid ? `ค้างจ่าย ${unpaid} ร้าน` : "ครบทุกร้าน"}</div></div>`;
+    <div class="stat"><div class="l">รับเงินแล้ว</div><div class="v">${baht(paid)}</div><div class="s">บาท</div></div>
+    <div class="stat"><div class="l">ค้างรับ</div><div class="v">${baht(fee - paid)}</div><div class="s">${unpaid ? `ค้างจ่าย ${unpaid} ร้าน` : "ครบทุกร้าน"}</div></div>
+    <div class="stat gold"><div class="l">ถ้าจ่ายครบทุกร้าน</div><div class="v">${baht(fee)}</div><div class="s">บาท (ร้านที่จองแล้ว)</div></div>
+    <div class="stat gold"><div class="l">ถ้าเต็ม ${LOTS} ล็อก</div><div class="v">${baht(fee + Math.max(LOTS - used.size, 0) * FEE_PER_LOT)}</div><div class="s">บาท</div></div>`;
 
   const s = q.trim().toLowerCase();
   const list = shops.filter((x) => !s || [x.shopName, x.contact, x.village, x.phone, x.goods, x.note].join(" ").toLowerCase().includes(s));
