@@ -14,7 +14,7 @@ import { renderGoalCard } from "./goal-card.js?v=26";
 import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
 import { renderReconcile } from "./reconcile.js?v=1";
 import { renderSchools } from "./schools.js?v=3";
-import { renderShops } from "./shops.js?v=1";
+import { renderShops } from "./shops.js?v=2";
 import { sourcesChartHtml, bindSourcesChart } from "./sources-chart.js?v=1";
 
 setupBanner();
