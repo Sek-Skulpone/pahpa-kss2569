@@ -46,13 +46,28 @@ export function renderShops(box, context) {
       else if (free) openForm(null, Number(free.dataset.free));
     };
   }
-  if (!unsub) {
-    unsub = onSnapshot(collection(db, "shops"), (snap) => {
-      shops = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => firstLot(a) - firstLot(b));
-      draw();
-    }, (e) => toast("โหลดร้านค้าไม่สำเร็จ: " + e.message, "err"));
-  }
+  watchShops();
   draw();
+}
+
+// ติดตามข้อมูลร้านค้า (เรียกตอนเปิดหลังบ้าน เพื่อให้หน้าภาพรวมนับยอดร้านค้าได้ด้วย)
+let onChange = null;
+export function watchShops(cb) {
+  if (cb) onChange = cb;
+  if (unsub) return;
+  unsub = onSnapshot(collection(db, "shops"), (snap) => {
+    shops = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => firstLot(a) - firstLot(b));
+    draw();
+    onChange?.();
+  }, (e) => toast("โหลดร้านค้าไม่สำเร็จ: " + e.message, "err"));
+}
+
+/** สรุปเงินค่าที่ร้านค้า: รับแล้ว / ค้างรับ / ถ้าเต็มทุกล็อกจะได้เพิ่มอีกเท่าไร */
+export function shopMoney() {
+  const used = new Set(shops.flatMap((s) => s.lots || [])).size;
+  const fee = shops.reduce((a, s) => a + (Number(s.fee) || 0), 0);
+  const paid = shops.filter((s) => s.paid).reduce((a, s) => a + (Number(s.fee) || 0), 0);
+  return { count: shops.length, used, lots: LOTS, paid, pending: fee - paid, unpaid: shops.filter((s) => !s.paid).length, freeLotsValue: Math.max(LOTS - used, 0) * FEE_PER_LOT };
 }
 
 function draw() {

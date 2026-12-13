@@ -14,7 +14,7 @@ import { renderGoalCard } from "./goal-card.js?v=26";
 import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
 import { renderReconcile } from "./reconcile.js?v=1";
 import { renderSchools } from "./schools.js?v=3";
-import { renderShops } from "./shops.js?v=2";
+import { renderShops, watchShops, shopMoney } from "./shops.js?v=3";
 import { sourcesChartHtml, bindSourcesChart } from "./sources-chart.js?v=1";
 
 setupBanner();
@@ -112,6 +112,7 @@ async function startApp(user) {
       firstLoad = false;
       render();
       syncDonationProgress();
+      watchShops(() => currentTab === "overview" && renderOverview());
     },
     (e) => {
       console.error(e);
@@ -237,6 +238,7 @@ function renderOverview() {
       ${stat("📦 รอส่งไปรษณีย์", postWaiting, "รายการที่ชำระแล้วแต่ยังไม่ส่ง")}
       ${stat("🏫 รอรับที่โรงเรียน", schoolWaiting, "รายการที่ชำระแล้วแต่ยังไม่รับ")}
     </div>
+    ${potentialHtml()}
     ${sourcesChartHtml(orders)}
     <div class="card">
       <h2>สรุปจำนวนเสื้อแยกไซส์</h2>
@@ -269,6 +271,37 @@ function renderOverview() {
       </table>
     </div>`;
   bindSourcesChart($("#tab-overview"));
+}
+
+// ยอดที่เป็นไปได้: ได้แล้ว + รอตรวจ/ค้างรับ = ถ้าได้ครบทุกรายการ (ไม่นับรายการที่ไม่ผ่าน)
+function potentialHtml() {
+  const money = (o) => (o.type === "donation" ? donationAmount(o) : Number(o.total) || 0);
+  const row = (t) => {
+    const list = orders.filter((o) => o.type === t);
+    const paid = list.filter(isPaid).reduce((a, o) => a + money(o), 0);
+    const pend = list.filter((o) => o.status === "pending");
+    return { paid, pending: pend.reduce((a, o) => a + money(o), 0), n: pend.length };
+  };
+  const sm = shopMoney();
+  const rows = [
+    ["🙏 ร่วมทำบุญ", row("donation"), "รายการ"],
+    ["👕 เสื้อ", row("shirt"), "ออเดอร์"],
+    ["🎟️ บัตรรำวง", row("ticket"), "รายการ"],
+    ["🏪 ร้านค้า", { paid: sm.paid, pending: sm.pending, n: sm.unpaid }, "ร้าน"],
+  ];
+  const paid = rows.reduce((a, r) => a + r[1].paid, 0);
+  const pending = rows.reduce((a, r) => a + r[1].pending, 0);
+  return `<div class="card">
+    <h2>🎯 ยอดที่เป็นไปได้</h2>
+    <table class="tbl">
+      <thead><tr><th></th><th>ได้แล้ว</th><th>รอตรวจ / ค้างรับ</th><th>ถ้าได้ครบ</th></tr></thead>
+      <tbody>${rows.map(([l, r, unit]) => `<tr><td>${l}</td><td>${baht(r.paid)}</td>
+        <td>${baht(r.pending)}${r.n ? ` <span class="hint">(${r.n} ${unit})</span>` : ""}</td><td><strong>${baht(r.paid + r.pending)}</strong></td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>รวม</td><td>${baht(paid)}</td><td>${baht(pending)}</td><td><strong style="font:500 1.15rem Kanit;color:var(--green-dark)">${baht(paid + pending)}</strong></td></tr></tfoot>
+    </table>
+    ${sm.freeLotsValue ? `<p class="hint" style="margin:8px 0 0">ถ้าร้านค้าเต็ม ${sm.lots} ล็อก (ว่างอีก ${sm.lots - sm.used}) จะได้เพิ่ม ${baht(sm.freeLotsValue)} บาท → รวม <strong>${baht(paid + pending + sm.freeLotsValue)}</strong> บาท</p>` : ""}
+    <p class="hint" style="margin:4px 0 0">ไม่นับรายการที่ไม่ผ่าน · "รอตรวจ" คือส่งสลิปมาแล้วแต่ยังไม่ได้กดตรวจ</p>
+  </div>`;
 }
 
 // รูปสรุปยอดร่วมทำบุญ สำหรับโพสต์ลงโซเชียล
