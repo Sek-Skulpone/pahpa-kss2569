@@ -332,6 +332,8 @@ function filtered() {
   const dv = $("#f-delivery").value;
   return orders.filter((o) =>
     o.type === currentTab &&
+    // เงินสดที่ลงจากสมุดทะเบียน ไม่แสดงในแท็บบริจาค — ดูได้ในแท็บบัญชีรายนาม
+    !(currentTab === "donation" && o.source === "manual" && o.payMethod === "เงินสด") &&
     (!st || o.status === st) &&
     (!dv || o.delivery === dv) &&
     (!q || [o.fullName, o.phone, o.code, o.workplace].join(" ").toLowerCase().includes(q)));
