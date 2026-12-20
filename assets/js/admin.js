@@ -9,7 +9,7 @@ import {
   $, $$, baht, escapeHtml, loadSettings, setupBanner, toast, TYPE_LABEL, STATUS_LABEL, DELIVERY_LABEL, orderSummaryText, goalBarHtml,
 } from "./common.js?v=25";
 import { SHIRT_SIZES, DEFAULT_SETTINGS } from "./config.js?v=25";
-import { renderThanksCard, canvasToBlob, saveImage } from "./thanks-card.js?v=25";
+import { renderThanksCard, canvasToBlob, saveImage } from "./thanks-card.js?v=26";
 import { renderGoalCard } from "./goal-card.js?v=26";
 import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
 import { renderReconcile } from "./reconcile.js?v=1";
@@ -494,6 +494,11 @@ async function makeCard(o, photo) {
     <label class="switch"><input type="checkbox" id="c-amount" checked> แสดงยอดเงิน</label>
     <label for="c-name">ชื่อบนป้าย</label><input id="c-name" type="text" value="${escapeHtml(o.fullName)}">
     <label for="c-sub">บรรทัดรอง</label><input id="c-sub" type="text" value="${escapeHtml(donorSubtitle(o))}">
+    ${photo ? `<div id="c-photo-adj">
+      <label for="c-py">↕️ เลื่อนรูปขึ้น/ลง (ให้เห็นหน้า)</label><input id="c-py" type="range" min="0" max="100" value="50" style="width:100%">
+      <label for="c-px">↔️ เลื่อนรูปซ้าย/ขวา</label><input id="c-px" type="range" min="0" max="100" value="50" style="width:100%">
+      <label for="c-pz">🔍 ซูม</label><input id="c-pz" type="range" min="100" max="300" value="100" style="width:100%">
+    </div>` : ""}
     <div id="c-canvas" style="margin-top:12px"></div>
     <p class="hint" style="text-align:center">มือถือ: กดค้างที่รูปแล้วเลือก "บันทึกรูป" ได้เช่นกัน</p>
     <div class="actions"><button class="btn btn-primary btn-block" id="c-dl">⬇️ บันทึกรูปป้าย</button></div>`;
@@ -505,6 +510,7 @@ async function makeCard(o, photo) {
       amount: o.amount ?? o.total,
       showAmount: $("#c-amount").checked,
       photo,
+      ...(photo ? { photoX: $("#c-px").value / 100, photoY: $("#c-py").value / 100, photoZoom: $("#c-pz").value / 100 } : {}),
       settings,
     });
     // แสดงเป็น <img> เพื่อให้มือถือกดค้างบันทึกรูปได้
@@ -517,6 +523,20 @@ async function makeCard(o, photo) {
     $("#c-canvas").replaceChildren(img);
   };
   ["#c-amount", "#c-name", "#c-sub"].forEach((s) => $(s).addEventListener("change", draw));
+  if (photo) {
+    // รูปแนวตั้ง: เริ่มที่ส่วนบนของภาพ (หน้าคนมักอยู่ด้านบน) แล้วให้เจ้าหน้าที่เลื่อนปรับเองได้
+    const im = new Image();
+    await new Promise((r) => { im.onload = im.onerror = r; im.src = photo; });
+    if (im.height > im.width * 1.1) $("#c-py").value = 15;
+    let busy = false, again = false;
+    const redraw = async () => {
+      if (busy) { again = true; return; }
+      busy = true;
+      do { again = false; await draw(); } while (again);
+      busy = false;
+    };
+    ["#c-py", "#c-px", "#c-pz"].forEach((s) => $(s).addEventListener("input", redraw));
+  }
   $("#c-dl").onclick = () => blob && saveImage(blob, `ขอบคุณ-${o.code}.jpg`);
   await draw();
   box.scrollIntoView({ behavior: "smooth" });

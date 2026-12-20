@@ -47,7 +47,7 @@ function goldText(ctx, text, x, y, size) {
 }
 
 /**
- * @param {{name:string, subtitle?:string, amount?:number, showAmount?:boolean, photo?:string, settings:object, fonts?:object}} d
+ * @param {{name:string, subtitle?:string, amount?:number, showAmount?:boolean, photo?:string, photoX?:number, photoY?:number, photoZoom?:number, settings:object, fonts?:object}} d
  * @returns {Promise<HTMLCanvasElement>}
  */
 export async function renderThanksCard(d) {
@@ -75,10 +75,14 @@ export async function renderThanksCard(d) {
     try {
       const img = await loadImg(d.photo);
       const size = 2 * PHOTO.r;
-      const sc = Math.max(size / img.width, size / img.height);
+      const zoom = Math.max(1, d.photoZoom || 1);
+      const sc = Math.max(size / img.width, size / img.height) * zoom;
       const iw = img.width * sc;
       const ih = img.height * sc;
-      ctx.drawImage(img, PHOTO.x - iw / 2, PHOTO.y - ih / 2, iw, ih);
+      // จุดโฟกัส 0..1 (0 = ชิดบน/ซ้าย) — รูปแนวตั้งค่าเริ่มต้นเอียงขึ้นด้านบน เพราะหน้าคนมักอยู่ส่วนบนของภาพ
+      const fx = d.photoX ?? 0.5;
+      const fy = d.photoY ?? (img.height > img.width * 1.1 ? 0.15 : 0.5);
+      ctx.drawImage(img, PHOTO.x - PHOTO.r - (iw - size) * fx, PHOTO.y - PHOTO.r - (ih - size) * fy, iw, ih);
       drawn = true;
     } catch {}
   }
