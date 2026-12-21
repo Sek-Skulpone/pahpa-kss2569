@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ยอดร่วมทำบุญ (สด)</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Chonburi&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --gold: #f0c85b; --gold2: #d9a21b; --green: #0b5d3b; --deep: #04281a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+      font-family: Sarabun, sans-serif; color: #fff; cursor: default;
+      background: radial-gradient(ellipse at 50% 30%, #0f7a4d 0%, #063d27 55%, var(--deep) 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .wrap { width: min(94vw, 1700px); height: 100vh; display: grid; grid-template-rows: auto auto 1fr; padding: 3vh 0 2vh; gap: 2vh; }
+    header { text-align: center; }
+    header .school { font: 500 clamp(18px, 2.4vw, 40px) Kanit; color: var(--gold); letter-spacing: .02em; }
+    header .title { font: clamp(26px, 3.6vw, 64px) Chonburi; line-height: 1.25; text-shadow: 0 3px 12px #0006; }
+    header .sub { font-size: clamp(14px, 1.5vw, 26px); opacity: .85; }
+
+    .hero { text-align: center; }
+    .hero .lbl { font: 500 clamp(18px, 2vw, 34px) Kanit; color: #ffeebf; }
+    .amount {
+      font: 600 clamp(90px, 15.5vw, 320px) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
+      text-shadow: 0 0 30px #f0c85b55, 0 6px 0 #8a5a00; font-variant-numeric: tabular-nums;
+      transition: transform .3s;
+    }
+    .amount.bump { transform: scale(1.06); }
+    .amount small { font-size: .28em; color: #fff; text-shadow: none; margin-left: .2em; }
+    .bar { position: relative; height: clamp(22px, 3.4vh, 44px); background: #ffffff22; border-radius: 999px; margin: 1.6vh auto 0; width: min(90%, 1300px); overflow: hidden; border: 2px solid #f0c85b66; }
+    .bar .fill { height: 100%; width: 0; background: linear-gradient(90deg, #d9a21b, #ffe08a); border-radius: 999px; transition: width 1.2s ease; }
+    .bar .pct { position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(14px, 1.6vw, 26px) Kanit; color: #3a2a00; }
+    .meta { display: flex; justify-content: center; gap: 4vw; margin-top: 1.2vh; font: 500 clamp(15px, 1.6vw, 28px) Kanit; color: #e8f3ec; flex-wrap: wrap; }
+    .meta b { color: var(--gold); font-weight: 600; }
+
+    .feed { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1vh; overflow: hidden; }
+    .feed h3 { margin: 0; font: 500 clamp(16px, 1.6vw, 28px) Kanit; color: #ffeebf; }
+    .row {
+      width: min(92%, 1300px); display: flex; justify-content: space-between; align-items: center; gap: 20px;
+      background: #ffffff14; border: 1px solid #ffffff22; border-radius: 16px; padding: 1vh 2vw;
+      font-size: clamp(18px, 2vw, 36px);
+    }
+    .row .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .n small { font-weight: 400; opacity: .75; font-size: .7em; margin-left: .5em; }
+    .row .a { font: 600 1em Kanit; color: var(--gold); white-space: nowrap; }
+    .row.new { animation: pop 1.6s ease; background: #f0c85b33; border-color: var(--gold); }
+    @keyframes pop { 0% { transform: translateY(-30px) scale(.9); opacity: 0; } 25% { transform: scale(1.04); opacity: 1; } 100% { transform: none; } }
+
+    .toast {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none;
+      background: linear-gradient(135deg, #fff8e1, #ffe7a3); color: #3a2a00; border-radius: 28px; padding: 4vh 6vw;
+      text-align: center; box-shadow: 0 20px 80px #000a; transition: all .45s cubic-bezier(.2, 1.4, .4, 1); z-index: 10; max-width: 90vw;
+    }
+    .toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .toast .t1 { font: 500 clamp(18px, 2.2vw, 40px) Kanit; color: #8a5a00; }
+    .toast .t2 { font: clamp(30px, 4.6vw, 90px) Chonburi; color: #063d27; line-height: 1.3; }
+    .toast .t3 { font: 600 clamp(28px, 4vw, 80px) Kanit; color: #b8860b; }
+
+    .tools { position: fixed; right: 12px; bottom: 10px; display: flex; gap: 8px; opacity: .15; transition: opacity .3s; }
+    .tools:hover { opacity: 1; }
+    .tools button { font: 500 14px Kanit; border: 0; border-radius: 999px; padding: 6px 12px; background: #fff; color: #063d27; cursor: pointer; }
+    .status { position: fixed; left: 12px; bottom: 10px; font-size: 13px; opacity: .5; }
+    .gate { position: fixed; inset: 0; display: grid; place-items: center; background: var(--deep); z-index: 20; text-align: center; padding: 20px; }
+    .gate[hidden] { display: none; }
+    .gate div { max-width: 640px; font-size: 20px; }
+    .gate h2 { font: 500 30px Kanit; color: var(--gold); }
+    .confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 9; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="school">โรงเรียนโคกสีวิทยาสรรค์</div>
+      <div class="title">ผ้าป่าสามัคคีเพื่อการศึกษา</div>
+      <div class="sub" id="sub">สมทบค่างวดรถรับส่งนักเรียน</div>
+    </header>
+    <section class="hero">
+      <div class="lbl">🙏 ยอดร่วมทำบุญ ณ ขณะนี้</div>
+      <div class="amount" id="amount">0<small>บาท</small></div>
+    </section>
+    <section class="feed">
+      <h3>✨ ผู้ร่วมทำบุญล่าสุด ✨</h3>
+      <div id="list" style="display:contents"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"><div class="t1">ขออนุโมทนาบุญ</div><div class="t2" id="tName"></div><div class="t3" id="tAmt"></div></div>
+  <div class="tools">
+    <button id="btnFs">⛶ เต็มจอ</button>
+    <button id="btnSound">🔔 เสียง: เปิด</button>
+  </div>
+  <div class="status" id="status">กำลังเชื่อมต่อ…</div>
+  <div class="gate" id="gate" hidden><div>
+    <h2>เครื่องนี้ยังไม่มีสิทธิ์เจ้าหน้าที่</h2>
+    <p>ให้เปิด "ลิงก์เจ้าหน้าที่" (ลิงก์หลังบ้านที่มี #k=…) ในเบราว์เซอร์นี้ครั้งหนึ่งก่อน แล้วกลับมาเปิดหน้านี้ใหม่</p>
+    <p id="gateErr" style="opacity:.6;font-size:15px"></p>
+  </div></div>
+
+  <script type="module">
+    import { db, collection, onSnapshot, doc, setDoc, serverTimestamp } from "./assets/js/firebase.js?v=25";
+    import { loadSettings, escapeHtml } from "./assets/js/common.js?v=25";
+    import { staffSignIn, clearStaffKey } from "./assets/js/staff-auth.js?v=1";
+
+    const $ = (s) => document.querySelector(s);
+    const baht = (n) => Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 0 });
+    const isPaid = (o) => o.status === "verified" || o.status === "delivered";
+    const amt = (o) => Number(o.amount ?? o.total) || 0;
+    const ms = (t) => (t?.toMillis ? t.toMillis() : t?.seconds ? t.seconds * 1000 : 0);
+
+    let goal = 0, shown = 0, sound = true, first = true;
+    const seen = new Set();
+
+    // ---- นับเลขวิ่ง ----
+    function animateTo(target) {
+      const from = shown, start = performance.now(), dur = Math.min(2500, 600 + Math.abs(target - from) / 20);
+      const el = $("#amount");
+      // ปรับขนาดให้ใหญ่ที่สุดแต่ไม่ล้นจอ (ตัวเลข 7 หลักขึ้นไปจะย่อเอง)
+      const len = baht(target).length;
+      el.style.fontSize = Math.max(60, Math.min(innerWidth * 0.155, 320, (innerWidth * 0.9) / (len * 0.62 + 0.9))) + "px";
+      if (target > from && !first) { el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 400); }
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
+        shown = Math.round(from + (target - from) * e);
+        el.innerHTML = baht(shown) + "<small>บาท</small>";
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function setBar(total) {
+      if (!goal) { $("#bar").hidden = true; return; }
+      const pct = (total / goal) * 100;
+      $("#fill").style.width = Math.min(pct, 100) + "%";
+      $("#pct").textContent = pct.toLocaleString("th-TH", { maximumFractionDigits: 1 }) + "%";
+      $("#goalTxt").innerHTML = `เป้าหมาย <b>${baht(goal)}</b> บาท`;
+    }
+
+    // ---- เสียง + พลุ ----
+    let actx;
+    function chime() {
+      if (!sound) return;
+      try {
+        actx ||= new (window.AudioContext || window.webkitAudioContext)();
+        [659, 784, 1047].forEach((f, i) => {
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, actx.currentTime + i * 0.13);
+          g.gain.exponentialRampToValueAtTime(0.25, actx.currentTime + i * 0.13 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + i * 0.13 + 0.9);
+          o.connect(g).connect(actx.destination); o.start(actx.currentTime + i * 0.13); o.stop(actx.currentTime + i * 0.13 + 1);
+        });
+      } catch {}
+    }
+    function confetti() {
+      const colors = ["#f0c85b", "#ffe08a", "#fff", "#ffb347", "#7fd8a6"];
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+        c.style.animationDelay = Math.random() * 0.6 + "s";
+        document.body.append(c);
+        setTimeout(() => c.remove(), 6000);
+      }
+    }
+
+    // ---- ประกาศชื่อทีละคน ----
+    const queue = [];
+    let busy = false;
+    function announce(o) { queue.push(o); if (!busy) next(); }
+    function next() {
+      const o = queue.shift();
+      if (!o) { busy = false; return; }
+      busy = true;
+      $("#tName").textContent = o.showName ? o.fullName : "ผู้ไม่ประสงค์ออกนาม";
+      $("#tAmt").textContent = baht(amt(o)) + " บาท";
+      $("#toast").classList.add("on");
+      chime();
+      if (amt(o) >= 1000) confetti();
+      setTimeout(() => { $("#toast").classList.remove("on"); setTimeout(next, 600); }, queue.length ? 3500 : 5000);
+    }
+
+    function renderList(paid, freshIds) {
+      const rows = [...paid].sort((a, b) => (b._t - a._t)).slice(0, 4);
+      $("#list").innerHTML = rows.map((o) => {
+        const name = o.showName ? escapeHtml(o.fullName) : "ผู้ไม่ประสงค์ออกนาม";
+        const sub = o.showName ? escapeHtml([o.position, o.workplace].filter(Boolean).join(" ")) : "";
+        return `<div class="row${freshIds.has(o.id) ? " new" : ""}"><span class="n">${name}${sub ? `<small>${sub}</small>` : ""}</span><span class="a">${baht(amt(o))} บาท</span></div>`;
+      }).join("");
+    }
+
+    // ให้หลอดในหน้าบริจาคสาธารณะตรงกับยอดจริงด้วย
+    let lastProg = "";
+    function syncProgress(total, count) {
+      const k = total + "/" + count;
+      if (k === lastProg) return;
+      lastProg = k;
+      setDoc(doc(db, "settings", "donationProgress"), { total, count, updatedAt: serverTimestamp() }).catch(() => { lastProg = ""; });
+    }
+
+    // ---- ปุ่ม ----
+    $("#btnFs").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+    $("#btnSound").onclick = () => { sound = !sound; $("#btnSound").textContent = "🔔 เสียง: " + (sound ? "เปิด" : "ปิด"); if (sound) chime(); };
+    // กันจอดับ
+    async function keepAwake() { try { await navigator.wakeLock?.request("screen"); } catch {} }
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && keepAwake());
+    keepAwake();
+
+    // ---- เริ่ม ----
+    try {
+      await staffSignIn();
+    } catch (e) {
+      $("#gate").hidden = false;
+      $("#gateErr").textContent = e.message === "no-key" ? "" : e.code || e.message;
+      throw e;
+    }
+    const s = await loadSettings();
+    goal = Number(s.donationGoal) || 0;
+    if (s.eventPurpose) $("#sub").textContent = s.eventPurpose;
+
+    onSnapshot(collection(db, "orders"), (snap) => {
+      const paid = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        .filter((o) => o.type === "donation" && isPaid(o))
+        .map((o) => ({ ...o, _t: ms(o.statusAt) || ms(o.createdAt) || Date.now() }));
+      const total = paid.reduce((a, o) => a + amt(o), 0);
+      const fresh = paid.filter((o) => !seen.has(o.id));
+      paid.forEach((o) => seen.add(o.id));
+      const freshIds = new Set(first ? [] : fresh.map((o) => o.id));
+
+      animateTo(total);
+      renderList(paid, freshIds);
+      if (!first) fresh.sort((a, b) => a._t - b._t).forEach(announce);
+      syncProgress(total, paid.length);
+      first = false;
+      $("#status").textContent = "● ออนไลน์ · อัปเดต " + new Date().toLocaleTimeString("th-TH");
+    }, (e) => {
+      $("#status").textContent = "⚠️ " + (e.code || e.message);
+      if (e.code === "permission-denied") { clearStaffKey(); $("#gate").hidden = false; }
+    });
+  </script>
+</body>
+</html>

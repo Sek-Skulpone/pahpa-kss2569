@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ลงยอดด่วน ผ้าป่า</title>
+  <meta name="theme-color" content="#063d27">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=25">
+  <style>
+    body { padding-bottom: 40px; }
+    .top { background: var(--green-dark); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; }
+    .top b { font: 500 1.15rem Kanit; }
+    .top span { font-size: .85rem; opacity: .85; }
+    .container { max-width: 560px; margin: 0 auto; padding: 14px; }
+    .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    label.f { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input[type=text], input[type=number], input[inputmode] { width: 100%; font-size: 1.15rem; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; }
+    #amount { font: 500 1.8rem Kanit; text-align: center; color: var(--green-dark); }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg button { flex: 1 1 0; font: 500 1rem Kanit; padding: 11px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--green-dark); cursor: pointer; }
+    .seg button.on { background: var(--green); color: #fff; border-color: var(--green); }
+    .quick button { background: var(--gold-soft); border-color: #f0d79a; }
+    .chk { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-weight: 600; }
+    .chk input { width: 22px; height: 22px; }
+    .save { width: 100%; font: 500 1.3rem Kanit; padding: 16px; margin-top: 18px; border: 0; border-radius: 14px; background: var(--gold); color: #3a2a00; cursor: pointer; }
+    .save:disabled { opacity: .5; }
+    .sum { display: flex; justify-content: space-between; font: 500 1rem Kanit; color: var(--green-dark); }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .item:last-child { border-bottom: 0; }
+    .item .n { font-weight: 600; }
+    .item .m { font-size: .82rem; color: var(--muted); }
+    .item .a { font: 500 1.1rem Kanit; color: var(--green-dark); white-space: nowrap; }
+    .del { font: 400 .8rem Kanit; border: 1px solid var(--line); background: #fff; color: var(--danger); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+    .del.arm { background: var(--danger); color: #fff; }
+    .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #063d27; color: #fff; padding: 12px 20px; border-radius: 999px; font: 500 1rem Kanit; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9; max-width: 92vw; text-align: center; }
+    .msg.on { opacity: 1; }
+    .msg.err { background: var(--danger); }
+    .gate { text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="top"><b>💰 ลงยอดบริจาค (หน้างาน)</b><span id="who">…</span></div>
+  <div class="container">
+    <div class="card gate" id="gate" hidden>
+      <h2>เครื่องนี้ยังไม่มีสิทธิ์เจ้าหน้าที่</h2>
+      <p>เปิด "ลิงก์เจ้าหน้าที่" (ลิงก์หลังบ้านที่มี #k=…) ในเบราว์เซอร์นี้ครั้งหนึ่งก่อน แล้วกลับมาเปิดหน้านี้ใหม่</p>
+    </div>
+
+    <form class="card" id="form" hidden autocomplete="off">
+      <label class="f">ประเภท</label>
+      <div class="seg" id="kind">
+        <button type="button" data-v="person" class="on">👤 บุคคล</button>
+        <button type="button" data-v="village">🏘️ หมู่บ้าน</button>
+        <button type="button" data-v="school">🏫 รร./หน่วยงาน</button>
+      </div>
+
+      <label class="f" for="name">ชื่อผู้บริจาค</label>
+      <input type="text" id="name" placeholder="เช่น นายสมชาย ใจดี พร้อมครอบครัว" maxlength="150">
+
+      <label class="f" for="wp">หน่วยงาน / ที่อยู่ <span style="font-weight:400;color:var(--muted)">(ไม่บังคับ)</span></label>
+      <input type="text" id="wp" placeholder="เช่น บ้านโคกสี หมู่ 1" maxlength="150">
+
+      <label class="f" for="amount">จำนวนเงิน (บาท)</label>
+      <input id="amount" inputmode="numeric" placeholder="0" maxlength="9">
+      <div class="seg quick" style="margin-top:8px">
+        <button type="button" data-a="100">100</button><button type="button" data-a="200">200</button>
+        <button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button>
+      </div>
+
+      <label class="f">ช่องทาง</label>
+      <div class="seg" id="pay">
+        <button type="button" data-v="เงินสด" class="on">💵 เงินสด</button>
+        <button type="button" data-v="โอนเงิน">📲 โอนเงิน</button>
+      </div>
+
+      <label class="chk"><input type="checkbox" id="anon"> ไม่ประสงค์ออกนาม</label>
+
+      <button class="save" id="save" type="submit">✅ บันทึกยอด</button>
+    </form>
+
+    <div class="card" id="recent" hidden>
+      <div class="sum"><span>ลงจากเครื่องนี้วันนี้</span><span id="mySum"></span></div>
+      <div id="items"></div>
+    </div>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <script type="module">
+    import { db, doc, getDoc, writeBatch, serverTimestamp } from "./assets/js/firebase.js?v=25";
+    import { escapeHtml } from "./assets/js/common.js?v=25";
+    import { staffSignIn } from "./assets/js/staff-auth.js?v=1";
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+    const baht = (n) => Number(n || 0).toLocaleString("th-TH");
+    const C = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const newCode = () => "DN-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => C[b % C.length]).join("");
+
+    function msg(t, err) {
+      const m = $("#msg"); m.textContent = t; m.className = "msg on" + (err ? " err" : "");
+      clearTimeout(msg.t); msg.t = setTimeout(() => (m.className = "msg"), 2600);
+    }
+    function seg(id) {
+      $$(`#${id} button`).forEach((b) => (b.onclick = () => { $$(`#${id} button`).forEach((x) => x.classList.remove("on")); b.classList.add("on"); }));
+      return () => $(`#${id} .on`).dataset.v;
+    }
+    const kind = seg("kind"), pay = seg("pay");
+    $$(".quick button").forEach((b) => (b.onclick = () => { $("#amount").value = b.dataset.a; }));
+    $("#amount").oninput = (e) => { e.target.value = e.target.value.replace(/[^\d]/g, ""); };
+    $("#anon").onchange = (e) => { $("#name").disabled = e.target.checked; if (e.target.checked) $("#name").value = ""; };
+
+    // รายการที่ลงจากเครื่องนี้ (เก็บในเครื่อง ไว้ตรวจ/ยกเลิกได้)
+    const LS = "quickAdd:" + new Date().toLocaleDateString("en-CA");
+    const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } };
+    const store = (a) => { try { localStorage.setItem(LS, JSON.stringify(a)); } catch {} };
+    function renderRecent() {
+      const a = load();
+      $("#recent").hidden = !a.length;
+      $("#mySum").textContent = `${a.length} รายการ · ${baht(a.reduce((s, x) => s + x.amount, 0))} บาท`;
+      $("#items").innerHTML = a.slice().reverse().map((x) => `<div class="item">
+        <div><div class="n">${escapeHtml(x.name)}</div><div class="m">${x.code} · ${x.pay} · ${x.time}</div></div>
+        <div style="text-align:right"><div class="a">${baht(x.amount)}</div><button class="del" data-c="${x.code}">ยกเลิก</button></div></div>`).join("");
+      $$(".del").forEach((b) => (b.onclick = async () => {
+        if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "แตะอีกครั้งเพื่อลบ"; setTimeout(() => { b.classList.remove("arm"); b.textContent = "ยกเลิก"; }, 3000); return; }
+        b.disabled = true;
+        try {
+          const batch = writeBatch(db);
+          batch.delete(doc(db, "orders", b.dataset.c));
+          batch.delete(doc(db, "publicDonors", b.dataset.c));
+          await batch.commit();
+          store(load().filter((x) => x.code !== b.dataset.c));
+          renderRecent();
+          msg("ลบรายการแล้ว");
+        } catch (e) { b.disabled = false; msg("ลบไม่สำเร็จ: " + (e.code || e.message), true); }
+      }));
+    }
+
+    $("#form").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const anon = $("#anon").checked;
+      const name = anon ? "" : $("#name").value.trim().replace(/\s+/g, " ");
+      const wp = $("#wp").value.trim().replace(/\s+/g, " ");
+      const amount = parseInt($("#amount").value, 10);
+      if (!anon && !name) { $("#name").focus(); return msg("กรุณาใส่ชื่อ หรือติ๊ก ไม่ประสงค์ออกนาม", true); }
+      if (!(amount > 0)) { $("#amount").focus(); return msg("กรุณาใส่จำนวนเงิน", true); }
+      if (amount >= 100000 && !confirm(`ยืนยันยอด ${baht(amount)} บาท ?`)) return;
+
+      $("#save").disabled = true;
+      try {
+        let code = newCode();
+        for (let i = 0; i < 3 && (await getDoc(doc(db, "orders", code))).exists(); i++) code = newCode();
+        const k = kind(), p = pay();
+        const fullName = anon ? "ผู้ไม่ประสงค์ออกนาม" : name;
+        const o = {
+          code, type: "donation", status: "verified", source: "manual", payMethod: p,
+          prefix: "อื่นๆ", firstName: anon ? "" : name, lastName: "", fullName,
+          position: "", workplace: wp, phone: "", address: "", delivery: null,
+          note: "ลงยอดหน้างาน (หน้าลงยอดด่วน)", amount, subtotal: amount, shipping: 0, total: amount,
+          showName: !anon, allowPublish: false, hasSlip: false, hasPhoto: false, slipRef: "", slipRaw: "",
+          inBook: true, createdAt: serverTimestamp(), statusAt: serverTimestamp(), statusBy: "เจ้าหน้าที่ (ลงยอดด่วน)",
+        };
+        if (k === "school") o.donorType = "school";
+        if (k === "village") o.donorType = "village";
+        const batch = writeBatch(db);
+        batch.set(doc(db, "orders", code), o);
+        if (!anon) batch.set(doc(db, "publicDonors", code), { name: fullName, subtitle: wp, amount, createdAt: serverTimestamp() });
+        await batch.commit();
+
+        const a = load();
+        a.push({ code, name: fullName, amount, pay: p, time: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) });
+        store(a);
+        renderRecent();
+        msg(`✅ บันทึกแล้ว ${fullName} ${baht(amount)} บาท`);
+        $("#name").value = ""; $("#wp").value = ""; $("#amount").value = ""; $("#anon").checked = false; $("#name").disabled = false;
+        $("#name").focus();
+      } catch (e) {
+        msg("บันทึกไม่สำเร็จ: " + (e.code || e.message), true);
+      } finally {
+        $("#save").disabled = false;
+      }
+    };
+
+    try {
+      await staffSignIn();
+      $("#form").hidden = false;
+      $("#who").textContent = "เจ้าหน้าที่";
+      renderRecent();
+    } catch (e) {
+      $("#gate").hidden = false;
+      $("#who").textContent = "";
+    }
+  </script>
+</body>
+</html>
