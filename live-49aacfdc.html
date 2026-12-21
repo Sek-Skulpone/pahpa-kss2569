@@ -13,10 +13,10 @@
     html, body { margin: 0; height: 100%; overflow: hidden; }
     body {
       font-family: Sarabun, sans-serif; color: #fff; cursor: default;
-      background: radial-gradient(ellipse at 50% 30%, #0f7a4d 0%, #063d27 55%, var(--deep) 100%);
+      background: var(--deep) url(assets/img/live-bg.jpg) center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .wrap { width: min(94vw, 1700px); height: 100vh; display: grid; grid-template-rows: auto auto 1fr; padding: 3vh 0 2vh; gap: 2vh; }
+    .wrap { width: min(74vw, 1500px); height: 100vh; box-sizing: border-box; display: grid; grid-template-rows: auto auto 1fr; padding: 5vh 0 17vh; gap: 1.5vh; }
     header { text-align: center; }
     header .school { font: 500 clamp(18px, 2.4vw, 40px) Kanit; color: var(--gold); letter-spacing: .02em; }
     header .title { font: clamp(26px, 3.6vw, 64px) Chonburi; line-height: 1.25; text-shadow: 0 3px 12px #0006; }
@@ -25,7 +25,7 @@
     .hero { text-align: center; }
     .hero .lbl { font: 500 clamp(18px, 2vw, 34px) Kanit; color: #ffeebf; }
     .amount {
-      font: 600 clamp(90px, 15.5vw, 320px) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
+      font: 600 clamp(80px, 12.5vw, 260px) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
       text-shadow: 0 0 30px #f0c85b55, 0 6px 0 #8a5a00; font-variant-numeric: tabular-nums;
       transition: transform .3s;
     }
@@ -40,9 +40,9 @@
     .feed { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1vh; overflow: hidden; }
     .feed h3 { margin: 0; font: 500 clamp(16px, 1.6vw, 28px) Kanit; color: #ffeebf; }
     .row {
-      width: min(92%, 1300px); display: flex; justify-content: space-between; align-items: center; gap: 20px;
-      background: #ffffff14; border: 1px solid #ffffff22; border-radius: 16px; padding: 1vh 2vw;
-      font-size: clamp(18px, 2vw, 36px);
+      width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+      background: #032a19cc; border: 1px solid #f0c85b55; border-radius: 16px; padding: .8vh 2vw;
+      font-size: clamp(16px, 1.7vw, 32px);
     }
     .row .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row .n small { font-weight: 400; opacity: .75; font-size: .7em; margin-left: .5em; }
@@ -121,7 +121,7 @@
       const el = $("#amount");
       // ปรับขนาดให้ใหญ่ที่สุดแต่ไม่ล้นจอ (ตัวเลข 7 หลักขึ้นไปจะย่อเอง)
       const len = baht(target).length;
-      el.style.fontSize = Math.max(60, Math.min(innerWidth * 0.155, 320, (innerWidth * 0.9) / (len * 0.62 + 0.9))) + "px";
+      el.style.fontSize = Math.max(60, Math.min(innerWidth * 0.125, 260, (innerWidth * 0.7) / (len * 0.62 + 0.9))) + "px";
       if (target > from && !first) { el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 400); }
       const step = (now) => {
         const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
@@ -187,7 +187,7 @@
     }
 
     function renderList(paid, freshIds) {
-      const rows = [...paid].sort((a, b) => (b._t - a._t)).slice(0, 4);
+      const rows = [...paid].sort((a, b) => (b._t - a._t)).slice(0, 3);
       $("#list").innerHTML = rows.map((o) => {
         const name = o.showName ? escapeHtml(o.fullName) : "ผู้ไม่ประสงค์ออกนาม";
         const sub = o.showName ? escapeHtml([o.position, o.workplace].filter(Boolean).join(" ")) : "";
