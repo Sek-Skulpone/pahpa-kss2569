@@ -55,6 +55,7 @@
         <button type="button" data-v="person" class="on">👤 บุคคล</button>
         <button type="button" data-v="village">🏘️ หมู่บ้าน</button>
         <button type="button" data-v="school">🏫 รร./หน่วยงาน</button>
+        <button type="button" data-v="class">🎓 รุ่น</button>
       </div>
 
       <label class="f" for="name">ชื่อผู้บริจาค</label>
@@ -108,6 +109,14 @@
       return () => $(`#${id} .on`).dataset.v;
     }
     const kind = seg("kind"), pay = seg("pay");
+    // ตัวอย่างในช่องชื่อ เปลี่ยนตามประเภท
+    const PH = {
+      person: ["เช่น นายสมชาย ใจดี พร้อมครอบครัว", "เช่น บ้านโคกสี หมู่ 1"],
+      village: ["เช่น บ้านโคกสี หมู่ 1", "เช่น ต.โคกสี"],
+      school: ["เช่น โรงเรียนบ้านโคกสี", "เช่น สพป.นครพนม เขต 1"],
+      class: ["เช่น ศิษย์เก่า รุ่นที่ 10 (ม.6 ปี 2545)", "เช่น ผู้ประสานงาน / ชื่อรุ่น"],
+    };
+    $$("#kind button").forEach((b) => b.addEventListener("click", () => { const [a, w] = PH[b.dataset.v]; $("#name").placeholder = a; $("#wp").placeholder = w; }));
     $$(".quick button").forEach((b) => (b.onclick = () => { $("#amount").value = b.dataset.a; }));
     $("#amount").oninput = (e) => { e.target.value = e.target.value.replace(/[^\d]/g, ""); };
     $("#anon").onchange = (e) => { $("#name").disabled = e.target.checked; if (e.target.checked) $("#name").value = ""; };
@@ -164,6 +173,7 @@
         };
         if (k === "school") o.donorType = "school";
         if (k === "village") o.donorType = "village";
+        if (k === "class") o.donorType = "class";
         const batch = writeBatch(db);
         batch.set(doc(db, "orders", code), o);
         if (!anon) batch.set(doc(db, "publicDonors", code), { name: fullName, subtitle: wp, amount, createdAt: serverTimestamp() });
