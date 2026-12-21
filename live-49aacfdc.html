@@ -16,7 +16,7 @@
       background: var(--deep) url(assets/img/live-bg.jpg) center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .wrap { width: min(74vw, 1500px); height: 100vh; box-sizing: border-box; display: grid; grid-template-rows: auto auto 1fr; padding: 4.5vh 0 16vh; gap: 1.2vh; }
+    .wrap { width: min(74vw, 1500px); height: 100vh; box-sizing: border-box; display: grid; grid-template-rows: auto auto 1fr; padding: 3.5vh 0 7vh; gap: 1vh; }
     header { text-align: center; }
     header .school { font: 500 clamp(18px, min(2.4vw, 4.27vh), 40px) Kanit; color: var(--gold); letter-spacing: .02em; }
     header .title { font: clamp(26px, min(3.6vw, 6.4vh), 64px) Chonburi; line-height: 1.25; text-shadow: 0 3px 12px #0006; }
@@ -25,7 +25,7 @@
     .hero { text-align: center; }
     .hero .lbl { font: 500 clamp(18px, min(2vw, 3.56vh), 34px) Kanit; color: #ffeebf; }
     .amount {
-      font: 600 clamp(80px, min(12.5vw, 22.22vh), 260px) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
+      font: 600 clamp(90px, min(16vw, 28vh), 340px) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
       text-shadow: 0 0 30px #f0c85b55, 0 6px 0 #8a5a00; font-variant-numeric: tabular-nums;
       transition: transform .3s;
     }
@@ -37,7 +37,7 @@
     .meta { display: flex; justify-content: center; gap: 4vw; margin-top: 1.2vh; font: 500 clamp(15px, min(1.6vw, 2.84vh), 28px) Kanit; color: #e8f3ec; flex-wrap: wrap; }
     .meta b { color: var(--gold); font-weight: 600; }
 
-    .feed { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1vh; overflow: hidden; }
+    .feed { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; overflow: hidden; }
     .feed h3 { margin: 0; font: 500 clamp(16px, min(1.6vw, 2.84vh), 28px) Kanit; color: #ffeebf; }
     .row {
       width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 20px;
@@ -146,7 +146,7 @@
       const el = $("#amount");
       // ปรับขนาดให้ใหญ่ที่สุดแต่ไม่ล้นจอ (ตัวเลข 7 หลักขึ้นไปจะย่อเอง)
       const len = baht(target).length;
-      el.style.fontSize = Math.max(60, Math.min(innerWidth * 0.125, innerHeight * 0.2, 260, (innerWidth * 0.7) / (len * 0.62 + 0.9))) + "px";
+      el.style.fontSize = Math.max(60, Math.min(innerWidth * 0.16, innerHeight * 0.28, 340, (innerWidth * 0.8) / (len * 0.62 + 0.9))) + "px";
       if (target > from && !first) { el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 400); }
       const step = (now) => {
         const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
