@@ -13,7 +13,7 @@
     html, body { margin: 0; height: 100%; overflow: hidden; }
     body {
       font-family: Sarabun, sans-serif; color: #fff; cursor: default;
-      background: var(--deep) url(assets/img/live-bg.jpg) center / cover no-repeat;
+      background: var(--deep) url(assets/img/live-bg.jpg?v=2) center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .wrap { width: min(74vw, 1500px); height: 100vh; box-sizing: border-box; display: grid; grid-template-rows: auto auto 1fr; padding: 3.5vh 0 7vh; gap: 1vh; }
@@ -71,7 +71,7 @@
     .row { cursor: pointer; transition: transform .15s; }
     .row:hover { transform: scale(1.01); border-color: var(--gold); }
     .spot { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; cursor: pointer;
-      background: linear-gradient(#021a10bb, #021a10bb), var(--deep) url(assets/img/live-bg.jpg) center / cover no-repeat;
+      background: linear-gradient(#021a10bb, #021a10bb), var(--deep) url(assets/img/live-bg.jpg?v=2) center / cover no-repeat;
       opacity: 0; pointer-events: none; transition: opacity .35s; }
     .spot.on { opacity: 1; pointer-events: auto; }
     .spot .card { text-align: center; width: min(78vw, 1500px); padding: 5vh 4vw; border-radius: 36px;
