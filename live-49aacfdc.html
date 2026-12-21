@@ -68,6 +68,23 @@
     .gate[hidden] { display: none; }
     .gate div { max-width: 640px; font-size: 20px; }
     .gate h2 { font: 500 30px Kanit; color: var(--gold); }
+    .row { cursor: pointer; transition: transform .15s; }
+    .row:hover { transform: scale(1.01); border-color: var(--gold); }
+    .spot { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; cursor: pointer;
+      background: linear-gradient(#021a10bb, #021a10bb), var(--deep) url(assets/img/live-bg.jpg) center / cover no-repeat;
+      opacity: 0; pointer-events: none; transition: opacity .35s; }
+    .spot.on { opacity: 1; pointer-events: auto; }
+    .spot .card { text-align: center; width: min(78vw, 1500px); padding: 5vh 4vw; border-radius: 36px;
+      background: linear-gradient(135deg, #fff8e1, #ffe7a3); color: #3a2a00; box-shadow: 0 30px 120px #000c, 0 0 0 6px #f0c85b88;
+      transform: scale(.85); transition: transform .45s cubic-bezier(.2, 1.4, .4, 1); }
+    .spot.on .card { transform: scale(1); }
+    .spot .s0 { font: 500 clamp(16px, 2vw, 36px) Kanit; color: #0b5a37; }
+    .spot .s1 { font: 500 clamp(22px, 3vw, 56px) Kanit; color: #8a5a00; margin-top: 1vh; }
+    .spot .s2 { font: clamp(40px, 6.5vw, 130px) Chonburi; color: #063d27; line-height: 1.25; margin: 1.5vh 0; word-break: break-word; }
+    .spot .s3 { font: 400 clamp(18px, 2.2vw, 40px) Sarabun; color: #5a4a20; }
+    .spot .s4 { font: 600 clamp(48px, 8vw, 160px) Kanit; color: #b8860b; line-height: 1.1; margin-top: 1vh; text-shadow: 0 4px 0 #8a5a0033; }
+    .spot .s5 { font: 400 clamp(14px, 1.4vw, 24px) Sarabun; color: #7a6a40; margin-top: 2vh; }
+    .spot .hint { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: #fff; opacity: .35; }
     .confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 9; animation: fall linear forwards; }
     @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
   </style>
@@ -89,6 +106,14 @@
     </section>
   </div>
 
+  <div class="spot" id="spot"><div class="card">
+    <div class="s0">โรงเรียนโคกสีวิทยาสรรค์ · ผ้าป่าสามัคคีเพื่อการศึกษา</div>
+    <div class="s1">🙏 ขออนุโมทนาบุญ 🙏</div>
+    <div class="s2" id="spName"></div>
+    <div class="s3" id="spSub"></div>
+    <div class="s4" id="spAmt"></div>
+    <div class="s5">ร่วมทำบุญผ้าป่าสามัคคีเพื่อการศึกษา · 25 ธันวาคม 2569</div>
+  </div><div class="hint">แตะที่ใดก็ได้ หรือกด Esc เพื่อปิด</div></div>
   <div class="toast" id="toast"><div class="t1">ขออนุโมทนาบุญ</div><div class="t2" id="tName"></div><div class="t3" id="tAmt"></div></div>
   <div class="tools">
     <button id="btnFs">⛶ เต็มจอ</button>
@@ -175,6 +200,7 @@
     let busy = false;
     function announce(o) { queue.push(o); if (!busy) next(); }
     function next() {
+      if ($("#spot").classList.contains("on")) { busy = true; setTimeout(next, 1000); return; }
       const o = queue.shift();
       if (!o) { busy = false; return; }
       busy = true;
@@ -188,10 +214,11 @@
 
     function renderList(paid, freshIds) {
       const rows = [...paid].sort((a, b) => (b._t - a._t)).slice(0, 3);
-      $("#list").innerHTML = rows.map((o) => {
+      shownRows = rows;
+      $("#list").innerHTML = rows.map((o, i) => {
         const name = o.showName ? escapeHtml(o.fullName) : "ผู้ไม่ประสงค์ออกนาม";
         const sub = o.showName ? escapeHtml([o.position, o.workplace].filter(Boolean).join(" ")) : "";
-        return `<div class="row${freshIds.has(o.id) ? " new" : ""}"><span class="n">${name}${sub ? `<small>${sub}</small>` : ""}</span><span class="a">${baht(amt(o))} บาท</span></div>`;
+        return `<div class="row${freshIds.has(o.id) ? " new" : ""}" data-i="${i}" title="แตะเพื่อขยายเต็มจอ"><span class="n">${name}${sub ? `<small>${sub}</small>` : ""}</span><span class="a">${baht(amt(o))} บาท</span></div>`;
       }).join("");
     }
 
@@ -203,6 +230,20 @@
       lastProg = k;
       setDoc(doc(db, "settings", "donationProgress"), { total, count, updatedAt: serverTimestamp() }).catch(() => { lastProg = ""; });
     }
+
+    // ---- แตะรายชื่อ → ขยายเต็มจอ (ไว้ถ่ายรูป) ----
+    let shownRows = [];
+    function openSpot(o) {
+      $("#spName").textContent = o.showName ? o.fullName : "ผู้ไม่ประสงค์ออกนาม";
+      const sub = o.showName ? [o.position, o.workplace].filter(Boolean).join(" ") : "";
+      $("#spSub").textContent = sub; $("#spSub").hidden = !sub;
+      $("#spAmt").textContent = baht(amt(o)) + " บาท";
+      $("#spot").classList.add("on");
+    }
+    const closeSpot = () => $("#spot").classList.remove("on");
+    $("#list").addEventListener("click", (e) => { const r = e.target.closest(".row"); if (r && shownRows[r.dataset.i]) openSpot(shownRows[r.dataset.i]); });
+    $("#spot").onclick = closeSpot;
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSpot(); });
 
     // ---- ปุ่ม ----
     $("#btnFs").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
