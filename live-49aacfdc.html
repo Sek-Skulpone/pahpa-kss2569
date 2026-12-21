@@ -16,16 +16,16 @@
       background: var(--deep) url(assets/img/live-bg.jpg) center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .wrap { width: min(74vw, 1500px); height: 100vh; box-sizing: border-box; display: grid; grid-template-rows: auto auto 1fr; padding: 5vh 0 17vh; gap: 1.5vh; }
+    .wrap { width: min(74vw, 1500px); height: 100vh; box-sizing: border-box; display: grid; grid-template-rows: auto auto 1fr; padding: 4.5vh 0 16vh; gap: 1.2vh; }
     header { text-align: center; }
-    header .school { font: 500 clamp(18px, 2.4vw, 40px) Kanit; color: var(--gold); letter-spacing: .02em; }
-    header .title { font: clamp(26px, 3.6vw, 64px) Chonburi; line-height: 1.25; text-shadow: 0 3px 12px #0006; }
-    header .sub { font-size: clamp(14px, 1.5vw, 26px); opacity: .85; }
+    header .school { font: 500 clamp(18px, min(2.4vw, 4.27vh), 40px) Kanit; color: var(--gold); letter-spacing: .02em; }
+    header .title { font: clamp(26px, min(3.6vw, 6.4vh), 64px) Chonburi; line-height: 1.25; text-shadow: 0 3px 12px #0006; }
+    header .sub { font-size: clamp(14px, min(1.5vw, 2.67vh), 26px); opacity: .85; }
 
     .hero { text-align: center; }
-    .hero .lbl { font: 500 clamp(18px, 2vw, 34px) Kanit; color: #ffeebf; }
+    .hero .lbl { font: 500 clamp(18px, min(2vw, 3.56vh), 34px) Kanit; color: #ffeebf; }
     .amount {
-      font: 600 clamp(80px, 12.5vw, 260px) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
+      font: 600 clamp(80px, min(12.5vw, 22.22vh), 260px) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
       text-shadow: 0 0 30px #f0c85b55, 0 6px 0 #8a5a00; font-variant-numeric: tabular-nums;
       transition: transform .3s;
     }
@@ -33,16 +33,16 @@
     .amount small { font-size: .28em; color: #fff; text-shadow: none; margin-left: .2em; }
     .bar { position: relative; height: clamp(22px, 3.4vh, 44px); background: #ffffff22; border-radius: 999px; margin: 1.6vh auto 0; width: min(90%, 1300px); overflow: hidden; border: 2px solid #f0c85b66; }
     .bar .fill { height: 100%; width: 0; background: linear-gradient(90deg, #d9a21b, #ffe08a); border-radius: 999px; transition: width 1.2s ease; }
-    .bar .pct { position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(14px, 1.6vw, 26px) Kanit; color: #3a2a00; }
-    .meta { display: flex; justify-content: center; gap: 4vw; margin-top: 1.2vh; font: 500 clamp(15px, 1.6vw, 28px) Kanit; color: #e8f3ec; flex-wrap: wrap; }
+    .bar .pct { position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(14px, min(1.6vw, 2.84vh), 26px) Kanit; color: #3a2a00; }
+    .meta { display: flex; justify-content: center; gap: 4vw; margin-top: 1.2vh; font: 500 clamp(15px, min(1.6vw, 2.84vh), 28px) Kanit; color: #e8f3ec; flex-wrap: wrap; }
     .meta b { color: var(--gold); font-weight: 600; }
 
     .feed { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1vh; overflow: hidden; }
-    .feed h3 { margin: 0; font: 500 clamp(16px, 1.6vw, 28px) Kanit; color: #ffeebf; }
+    .feed h3 { margin: 0; font: 500 clamp(16px, min(1.6vw, 2.84vh), 28px) Kanit; color: #ffeebf; }
     .row {
       width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 20px;
       background: #032a19cc; border: 1px solid #f0c85b55; border-radius: 16px; padding: .8vh 2vw;
-      font-size: clamp(16px, 1.7vw, 32px);
+      font-size: clamp(16px, min(1.7vw, 3.02vh), 32px);
     }
     .row .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row .n small { font-weight: 400; opacity: .75; font-size: .7em; margin-left: .5em; }
@@ -56,9 +56,9 @@
       text-align: center; box-shadow: 0 20px 80px #000a; transition: all .45s cubic-bezier(.2, 1.4, .4, 1); z-index: 10; max-width: 90vw;
     }
     .toast.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    .toast .t1 { font: 500 clamp(18px, 2.2vw, 40px) Kanit; color: #8a5a00; }
-    .toast .t2 { font: clamp(26px, 3.4vw, 66px) Chonburi; color: #063d27; line-height: 1.3; }
-    .toast .t3 { font: 600 clamp(24px, 3vw, 58px) Kanit; color: #b8860b; }
+    .toast .t1 { font: 500 clamp(18px, min(2.2vw, 3.91vh), 40px) Kanit; color: #8a5a00; }
+    .toast .t2 { font: clamp(26px, min(3.4vw, 6.04vh), 66px) Chonburi; color: #063d27; line-height: 1.3; }
+    .toast .t3 { font: 600 clamp(24px, min(3vw, 5.33vh), 58px) Kanit; color: #b8860b; }
 
     .tools { position: fixed; right: 12px; bottom: 10px; display: flex; gap: 8px; opacity: .15; transition: opacity .3s; }
     .tools:hover { opacity: 1; }
@@ -78,12 +78,12 @@
       background: linear-gradient(135deg, #fff8e1, #ffe7a3); color: #3a2a00; box-shadow: 0 30px 120px #000c, 0 0 0 6px #f0c85b88;
       transform: scale(.85); transition: transform .45s cubic-bezier(.2, 1.4, .4, 1); }
     .spot.on .card { transform: scale(1); }
-    .spot .s0 { font: 500 clamp(16px, 2vw, 36px) Kanit; color: #0b5a37; }
-    .spot .s1 { font: 500 clamp(22px, 3vw, 56px) Kanit; color: #8a5a00; margin-top: 1vh; }
-    .spot .s2 { font: clamp(40px, 6.5vw, 130px) Chonburi; color: #063d27; line-height: 1.25; margin: 1.5vh 0; word-break: break-word; }
-    .spot .s3 { font: 400 clamp(18px, 2.2vw, 40px) Sarabun; color: #5a4a20; }
-    .spot .s4 { font: 600 clamp(48px, 8vw, 160px) Kanit; color: #b8860b; line-height: 1.1; margin-top: 1vh; text-shadow: 0 4px 0 #8a5a0033; }
-    .spot .s5 { font: 400 clamp(14px, 1.4vw, 24px) Sarabun; color: #7a6a40; margin-top: 2vh; }
+    .spot .s0 { font: 500 clamp(16px, min(2vw, 3.56vh), 36px) Kanit; color: #0b5a37; }
+    .spot .s1 { font: 500 clamp(22px, min(3vw, 5.33vh), 56px) Kanit; color: #8a5a00; margin-top: 1vh; }
+    .spot .s2 { font: clamp(40px, min(6.5vw, 11.56vh), 130px) Chonburi; color: #063d27; line-height: 1.25; margin: 1.5vh 0; word-break: break-word; }
+    .spot .s3 { font: 400 clamp(18px, min(2.2vw, 3.91vh), 40px) Sarabun; color: #5a4a20; }
+    .spot .s4 { font: 600 clamp(48px, min(8vw, 14.22vh), 160px) Kanit; color: #b8860b; line-height: 1.1; margin-top: 1vh; text-shadow: 0 4px 0 #8a5a0033; }
+    .spot .s5 { font: 400 clamp(14px, min(1.4vw, 2.49vh), 24px) Sarabun; color: #7a6a40; margin-top: 2vh; }
     .spot .hint { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: #fff; opacity: .35; }
     .confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 9; animation: fall linear forwards; }
     @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
@@ -146,7 +146,7 @@
       const el = $("#amount");
       // ปรับขนาดให้ใหญ่ที่สุดแต่ไม่ล้นจอ (ตัวเลข 7 หลักขึ้นไปจะย่อเอง)
       const len = baht(target).length;
-      el.style.fontSize = Math.max(60, Math.min(innerWidth * 0.125, 260, (innerWidth * 0.7) / (len * 0.62 + 0.9))) + "px";
+      el.style.fontSize = Math.max(60, Math.min(innerWidth * 0.125, innerHeight * 0.2, 260, (innerWidth * 0.7) / (len * 0.62 + 0.9))) + "px";
       if (target > from && !first) { el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 400); }
       const step = (now) => {
         const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
