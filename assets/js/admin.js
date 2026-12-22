@@ -365,7 +365,7 @@ function renderList() {
       </div>
       <div class="meta">${escapeHtml(o.code)} · ${fmtTime(o.createdAt)}${o.phone ? " · " + escapeHtml(o.phone) : ""}</div>
       <div class="meta">${escapeHtml(o.type === "donation" ? [o.position, o.workplace].filter(Boolean).join(" · ") : orderSummaryText(o))}</div>
-      <div style="margin-top:4px"><span class="chip ${o.status}">${STATUS_LABEL[o.status]}</span>${o.delivery === "post" ? '<span class="chip post">ไปรษณีย์</span>' : ""}${o.hasPhoto ? '<span class="chip">มีรูป</span>' : ""}${o.payMethod === "เงินสด" && o.source !== "manual" ? '<span class="chip">💵 จ่ายที่ รร.</span>' : o.hasSlip === false ? '<span class="chip rejected">ไม่แนบสลิป</span>' : ""}${o.type === "donation" && o.allowPublish === false ? '<span class="chip">ไม่ต้องการป้าย</span>' : ""}</div>
+      <div style="margin-top:4px"><span class="chip ${o.status}">${STATUS_LABEL[o.status]}</span>${o.delivery === "post" ? '<span class="chip post">ไปรษณีย์</span>' : ""}${o.hasPhoto ? '<span class="chip">มีรูป</span>' : ""}${o.payMethod === "เงินสด" && o.source !== "manual" ? '<span class="chip">💵 จ่ายที่ รร.</span>' : o.payMethod === "เงินสด" ? '<span class="chip">💵 เงินสด</span>' : o.hasSlip === false ? '<span class="chip rejected">ไม่แนบสลิป</span>' : ""}${o.type === "donation" && o.allowPublish === false ? '<span class="chip">ไม่ต้องการป้าย</span>' : ""}</div>
     </div>`).join("") || `<p class="hint">ไม่มีรายการ</p>`;
   $$("#orders .order").forEach((el) => (el.onclick = () => openOrder(el.dataset.id)));
 }
