@@ -187,6 +187,11 @@
       <div id="tab-overview"></div>
 
       <div id="tab-list" hidden>
+        <div id="f-pay" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <button type="button" data-pay="" class="btn btn-sm btn-primary">ทั้งหมด</button>
+          <button type="button" data-pay="transfer" class="btn btn-sm btn-outline">🏦 เงินโอน</button>
+          <button type="button" data-pay="cash" class="btn btn-sm btn-outline">💵 เงินสด</button>
+        </div>
         <div class="toolbar">
           <input id="q" type="search" placeholder="ค้นหา ชื่อ / เบอร์ / รหัส">
           <select id="f-status">
@@ -218,6 +223,6 @@
   <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-  <script type="module" src="assets/js/admin.js?v=34"></script>
+  <script type="module" src="assets/js/admin.js?v=35"></script>
 </body>
 </html>

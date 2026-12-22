@@ -163,6 +163,17 @@ $$("#tabs button").forEach((b) => (b.onclick = () => {
   window.scrollTo({ top: 0 });
 }));
 ["#q", "#f-status", "#f-delivery"].forEach((s) => $(s).addEventListener("input", render));
+let payFilter = "";
+$("#f-pay").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pay]");
+  if (!b) return;
+  payFilter = b.dataset.pay;
+  $("#f-pay").querySelectorAll("[data-pay]").forEach((x) => {
+    x.classList.toggle("btn-primary", x === b);
+    x.classList.toggle("btn-outline", x !== b);
+  });
+  render();
+});
 
 function render() {
   const counts = { shirt: 0, ticket: 0, donation: 0 };
@@ -332,8 +343,8 @@ function filtered() {
   const dv = $("#f-delivery").value;
   return orders.filter((o) =>
     o.type === currentTab &&
-    // เงินสดที่ลงจากสมุดทะเบียน ไม่แสดงในแท็บบริจาค — ดูได้ในแท็บบัญชีรายนาม
-    !(currentTab === "donation" && o.source === "manual" && o.payMethod === "เงินสด") &&
+    // แท็บบริจาค: แยกดู เงินโอน / เงินสด (เงินสด = ลงจากสมุดทะเบียน หรือจ่ายที่ รร.)
+    (currentTab !== "donation" || !payFilter || (payFilter === "cash") === (o.payMethod === "เงินสด")) &&
     (!st || o.status === st) &&
     (!dv || o.delivery === dv) &&
     (!q || [o.fullName, o.phone, o.code, o.workplace].join(" ").toLowerCase().includes(q)));
@@ -343,6 +354,7 @@ const fmtTime = (ts) => (ts?.toDate ? ts.toDate().toLocaleString("th-TH", { date
 
 function renderList() {
   $("#f-delivery").hidden = currentTab === "donation";
+  $("#f-pay").style.display = currentTab === "donation" ? "flex" : "none";
   const list = filtered();
   $("#list-sum").textContent = `${list.length} รายการ · รวม ${baht(list.reduce((a, o) => a + (o.total || 0), 0))} บาท`;
   $("#orders").innerHTML = list.map((o) => `
