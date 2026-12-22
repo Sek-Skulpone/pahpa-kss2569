@@ -127,7 +127,7 @@
   </div></div>
 
   <script type="module">
-    import { db, collection, onSnapshot, doc, setDoc, serverTimestamp } from "./assets/js/firebase.js?v=25";
+    import { db, collection, query, where, onSnapshot, doc, setDoc, serverTimestamp } from "./assets/js/firebase.js?v=25";
     import { loadSettings, escapeHtml } from "./assets/js/common.js?v=25";
     import { staffSignIn, clearStaffKey } from "./assets/js/staff-auth.js?v=1";
 
@@ -265,7 +265,8 @@
     goal = Number(s.donationGoal) || 0;
     if (s.eventPurpose) $("#sub").textContent = s.eventPurpose;
 
-    onSnapshot(collection(db, "orders"), (snap) => {
+    // ฟังเฉพาะรายการบริจาค (ไม่ดึงเสื้อ/บัตร) ประหยัดโควตาอ่าน Firestore
+    onSnapshot(query(collection(db, "orders"), where("type", "==", "donation")), (snap) => {
       const paid = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
         .filter((o) => o.type === "donation" && isPaid(o))
         .map((o) => ({ ...o, _t: ms(o.statusAt) || ms(o.createdAt) || Date.now() }));
