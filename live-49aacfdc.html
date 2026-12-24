@@ -16,26 +16,20 @@
       background: linear-gradient(#021a1099, #021a1099), var(--deep) url(assets/img/live-bg.jpg?v=2) center / cover no-repeat;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .wrap { width: 95vw; height: 100vh; display: grid; grid-template-rows: auto 1fr auto auto; padding: 1.2vh 0 30px; gap: 1.2vh; }
+    .wrap { width: 95vw; height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: 1.2vh 0 30px; gap: 1.2vh; }
     header { text-align: center; }
     header .title { font: min(3.4vw, 6vh) Chonburi; line-height: 1.3; text-shadow: 0 3px 12px #0008; }
     header .sub { font: 500 min(2.2vw, 3.9vh) Kanit; color: var(--gold); line-height: 1.3; }
 
     .hero { text-align: center; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .hero .lbl { font: 600 min(4.2vw, 7.5vh) Kanit; line-height: 1.2; color: #ffeebf; text-shadow: 0 3px 12px #0008; }
+    .hero .lbl { font: 600 min(5.4vw, 9.6vh) Kanit; line-height: 1.2; color: #ffeebf; text-shadow: 0 3px 12px #0008; }
     .amount {
       font: 600 min(20vw, 38vh) Kanit; line-height: 1; white-space: nowrap; color: var(--gold);
       text-shadow: 0 0 30px #f0c85b55, 0 6px 0 #8a5a00; font-variant-numeric: tabular-nums;
       transition: transform .3s;
     }
     .amount.bump { transform: scale(1.03); }
-    .amount small { font-size: .3em; color: #fff; text-shadow: none; margin-left: .15em; }
 
-    .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2vw; }
-    .part { text-align: center; background: #032a19e6; border: 3px solid #f0c85b99; border-radius: 24px; padding: .8vh .5vw 1.2vh; min-width: 0; }
-    .part .pl { font: 600 min(2.9vw, 5.2vh) Kanit; line-height: 1.3; color: #ffeebf; }
-    .part .pv { font: 600 min(6.4vw, 11.4vh) Kanit; line-height: 1.05; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .part .pn { font: 500 min(2vw, 3.6vh) Kanit; line-height: 1.3; color: var(--gold); }
     .feed { min-height: 0; }
     .row {
       width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 20px;
@@ -94,13 +88,8 @@
       <div class="sub" id="sub">สมทบค่างวดรถรับส่งนักเรียน</div>
     </header>
     <section class="hero">
-      <div class="lbl">🙏 ยอดรวมทั้งหมด ณ ขณะนี้</div>
-      <div class="amount" id="amount">0<small>บาท</small></div>
-    </section>
-    <section class="parts">
-      <div class="part"><div class="pl">🙏 บริจาค</div><div class="pv" id="pvDonation">0</div><div class="pn" id="pnDonation">&nbsp;</div></div>
-      <div class="part"><div class="pl">👕 เสื้อ</div><div class="pv" id="pvShirt">0</div><div class="pn" id="pnShirt">&nbsp;</div></div>
-      <div class="part"><div class="pl">🎟️ บัตรรำวง</div><div class="pv" id="pvTicket">0</div><div class="pn" id="pnTicket">&nbsp;</div></div>
+      <div class="lbl">🙏 ยอดรวมทั้งหมด (บาท)</div>
+      <div class="amount" id="amount">0</div>
     </section>
     <section class="feed">
       <div id="list" style="display:contents"></div>
@@ -146,7 +135,7 @@
     // ขยายตัวเลขให้ใหญ่ที่สุดเท่าที่พื้นที่มี (วัดความกว้างจริงของข้อความ)
     function fitAmount() {
       const el = $("#amount"), keep = el.innerHTML, hero = $(".hero"), box = innerWidth * 0.94;
-      el.innerHTML = baht(target) + "<small>บาท</small>";
+      el.innerHTML = baht(target);
       el.style.fontSize = "100px";
       const w = el.offsetWidth;
       el.style.fontSize = "0px";
@@ -168,25 +157,12 @@
         if (id !== run) return; // มียอดใหม่เข้ามาแทนแล้ว
         const p = Math.max(0, Math.min(1, (now - start) / dur)), e = 1 - Math.pow(1 - p, 3);
         shown = Math.round(from + (target - from) * e);
-        el.innerHTML = baht(shown) + "<small>บาท</small>";
+        el.innerHTML = baht(shown);
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
       // กันพลาด: ถ้าเบราว์เซอร์พักแอนิเมชัน ให้ตัวเลขลงที่ยอดจริงเสมอ
-      setTimeout(() => { if (id === run) { run++; shown = Math.round(to); el.innerHTML = baht(shown) + "<small>บาท</small>"; } }, dur + 400);
-    }
-
-    // ---- ยอดแยก บริจาค / เสื้อ / บัตร ----
-    function setParts(paid) {
-      const by = (t) => paid.filter((o) => o.type === t);
-      const add = (list, f) => list.reduce((a, o) => a + (Number(f(o)) || 0), 0);
-      const dn = by("donation"), sh = by("shirt"), tk = by("ticket");
-      $("#pvDonation").textContent = baht(add(dn, amt));
-      $("#pvShirt").textContent = baht(add(sh, amt));
-      $("#pvTicket").textContent = baht(add(tk, amt));
-      $("#pnDonation").textContent = baht(dn.length) + " รายการ";
-      $("#pnShirt").textContent = baht(add(sh, (o) => o.qty)) + " ตัว";
-      $("#pnTicket").textContent = baht(add(tk, (o) => o.ticketCount)) + " ใบ";
+      setTimeout(() => { if (id === run) { run++; shown = Math.round(to); el.innerHTML = baht(shown); } }, dur + 400);
     }
 
     // ---- เสียง + พลุ ----
@@ -300,7 +276,6 @@
       paid.forEach((o) => seen.add(o.id));
       const freshIds = new Set(first ? [] : fresh.map((o) => o.id));
 
-      setParts(all);
       animateTo(all.reduce((a, o) => a + amt(o), 0));
       renderList(paid, freshIds);
       if (!first) fresh.sort((a, b) => a._t - b._t).forEach(announce);
