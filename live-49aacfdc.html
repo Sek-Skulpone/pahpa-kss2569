@@ -30,11 +30,11 @@
     }
     .amount.bump { transform: scale(1.03); }
 
-    .feed { min-height: 0; }
+    .feed { min-height: 0; display: grid; gap: .6vh; }
     .row {
       width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 20px;
-      background: #032a19cc; border: 1px solid #f0c85b55; border-radius: 16px; padding: .4vh 2vw;
-      font-size: min(2.5vw, 4.4vh);
+      background: #032a19cc; border: 1px solid #f0c85b55; border-radius: 14px; padding: .1vh 2vw; line-height: 1.45; min-width: 0;
+      font-size: min(2.2vw, 3.9vh);
     }
     .row .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row .n small { font-weight: 400; opacity: .75; font-size: .7em; margin-left: .5em; }
@@ -213,12 +213,12 @@
     }
 
     function renderList(paid, freshIds) {
-      const rows = [...paid].sort((a, b) => (b._t - a._t)).slice(0, 1);
+      const rows = [...paid].sort((a, b) => (b._t - a._t)).slice(0, 3);
       shownRows = rows;
       $("#list").innerHTML = rows.map((o, i) => {
         const name = o.showName ? escapeHtml(o.fullName) : "ผู้ไม่ประสงค์ออกนาม";
         const sub = o.showName ? escapeHtml([o.position, o.workplace].filter(Boolean).join(" ")) : "";
-        return `<div class="row${freshIds.has(o.id) ? " new" : ""}" data-i="${i}" title="แตะเพื่อขยายเต็มจอ"><span class="n">✨ ล่าสุด: ${name}${sub ? `<small>${sub}</small>` : ""}</span><span class="a">${baht(amt(o))} บาท</span></div>`;
+        return `<div class="row${freshIds.has(o.id) ? " new" : ""}" data-i="${i}" title="แตะเพื่อขยายเต็มจอ"><span class="n">✨ ${name}${sub ? `<small>${sub}</small>` : ""}</span><span class="a">${baht(amt(o))} บาท</span></div>`;
       }).join("");
     }
 
