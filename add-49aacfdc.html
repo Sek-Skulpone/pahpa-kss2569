@@ -65,7 +65,7 @@
       <input type="text" id="wp" placeholder="เช่น บ้านโคกสี หมู่ 1" maxlength="150">
 
       <label class="f" for="amount">จำนวนเงิน (บาท)</label>
-      <input id="amount" inputmode="numeric" placeholder="0" maxlength="9">
+      <input id="amount" inputmode="decimal" placeholder="0" maxlength="12">
       <div class="seg quick" style="margin-top:8px">
         <button type="button" data-a="100">100</button><button type="button" data-a="200">200</button>
         <button type="button" data-a="500">500</button><button type="button" data-a="1000">1,000</button>
@@ -118,7 +118,9 @@
     };
     $$("#kind button").forEach((b) => b.addEventListener("click", () => { const [a, w] = PH[b.dataset.v]; $("#name").placeholder = a; $("#wp").placeholder = w; }));
     $$(".quick button").forEach((b) => (b.onclick = () => { $("#amount").value = b.dataset.a; }));
-    $("#amount").oninput = (e) => { e.target.value = e.target.value.replace(/[^\d]/g, ""); };
+    // ตัวเลข + จุดทศนิยมจุดเดียว ไม่เกิน 2 ตำแหน่ง (สตางค์)
+    const cleanAmount = (s) => { const [a, ...r] = s.replace(/[^\d.]/g, "").split("."); return r.length ? `${a}.${r.join("").slice(0, 2)}` : a; };
+    $("#amount").oninput = (e) => { const v = cleanAmount(e.target.value); if (v !== e.target.value) e.target.value = v; };
     $("#anon").onchange = (e) => { $("#name").disabled = e.target.checked; if (e.target.checked) $("#name").value = ""; };
 
     // รายการที่ลงจากเครื่องนี้ (เก็บในเครื่อง ไว้ตรวจ/ยกเลิกได้)
@@ -152,7 +154,7 @@
       const anon = $("#anon").checked;
       const name = anon ? "" : $("#name").value.trim().replace(/\s+/g, " ");
       const wp = $("#wp").value.trim().replace(/\s+/g, " ");
-      const amount = parseInt($("#amount").value, 10);
+      const amount = Math.round((parseFloat($("#amount").value) || 0) * 100) / 100;
       if (!anon && !name) { $("#name").focus(); return msg("กรุณาใส่ชื่อ หรือติ๊ก ไม่ประสงค์ออกนาม", true); }
       if (!(amount > 0)) { $("#amount").focus(); return msg("กรุณาใส่จำนวนเงิน", true); }
       if (amount >= 100000 && !confirm(`ยืนยันยอด ${baht(amount)} บาท ?`)) return;

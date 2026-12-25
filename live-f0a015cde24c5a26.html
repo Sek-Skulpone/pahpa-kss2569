@@ -28,6 +28,7 @@
       text-shadow: 0 0 30px #f0c85b55, 0 6px 0 #8a5a00; font-variant-numeric: tabular-nums;
       transition: transform .3s;
     }
+    .amount small { font-size: .5em; }
     .amount.bump { transform: scale(1.03); }
 
     .feed { min-height: 0; display: grid; gap: .6vh; }
@@ -122,7 +123,11 @@
     import { staffSignIn, clearStaffKey } from "./assets/js/staff-auth.js?v=1";
 
     const $ = (s) => document.querySelector(s);
-    const baht = (n) => Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 0 });
+    // มีเศษสตางค์ → แสดง 2 ตำแหน่ง · ยอดเต็มบาท → ไม่แสดงทศนิยม
+    const cents = (n) => Math.round(Number(n || 0) * 100) / 100;
+    const baht = (n) => { const v = cents(n), d = Number.isInteger(v) ? 0 : 2; return v.toLocaleString("th-TH", { minimumFractionDigits: d, maximumFractionDigits: d }); };
+    // ตัวเลขใหญ่: ย่อเศษสตางค์ลง ตัวหลักจะได้ยังใหญ่เต็มจอ
+    const bigBaht = (n) => baht(n).replace(/\.\d+$/, (m) => `<small>${m}</small>`);
     const isPaid = (o) => o.status === "verified" || o.status === "delivered";
     // บริจาคใช้ amount ก่อน · เสื้อ/บัตรใช้ total (สูตรเดียวกับหน้าภาพรวมหลังบ้าน)
     const amt = (o) => Number(o.type === "donation" ? o.amount ?? o.total : o.total) || 0;
@@ -135,7 +140,7 @@
     // ขยายตัวเลขให้ใหญ่ที่สุดเท่าที่พื้นที่มี (วัดความกว้างจริงของข้อความ)
     function fitAmount() {
       const el = $("#amount"), keep = el.innerHTML, hero = $(".hero"), box = innerWidth * 0.94;
-      el.innerHTML = baht(target);
+      el.innerHTML = bigBaht(target);
       el.style.fontSize = "100px";
       const w = el.offsetWidth;
       el.style.fontSize = "0px";
@@ -156,13 +161,13 @@
       const step = (now) => {
         if (id !== run) return; // มียอดใหม่เข้ามาแทนแล้ว
         const p = Math.max(0, Math.min(1, (now - start) / dur)), e = 1 - Math.pow(1 - p, 3);
-        shown = Math.round(from + (target - from) * e);
-        el.innerHTML = baht(shown);
+        shown = p < 1 ? Math.round(from + (target - from) * e) : cents(target);
+        el.innerHTML = bigBaht(shown);
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
       // กันพลาด: ถ้าเบราว์เซอร์พักแอนิเมชัน ให้ตัวเลขลงที่ยอดจริงเสมอ
-      setTimeout(() => { if (id === run) { run++; shown = Math.round(to); el.innerHTML = baht(shown); } }, dur + 400);
+      setTimeout(() => { if (id === run) { run++; shown = cents(to); el.innerHTML = bigBaht(shown); } }, dur + 400);
     }
 
     // ---- เสียง + พลุ ----
