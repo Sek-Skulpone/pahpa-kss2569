@@ -32,10 +32,19 @@ export function staffSignIn() {
       }
       done = true;
       if (user.isAnonymous) {
-        if (key) await setDoc(doc(db, "staffDevices", user.uid), { key, createdAt: serverTimestamp() }).catch(() => {});
+        const ref = doc(db, "staffDevices", user.uid);
+        const limit = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("เน็ตช้าหรือหลุด"), { code: "timeout" })), 12000))]);
+        let regErr = null;
+        if (key) await limit(setDoc(ref, { key, createdAt: serverTimestamp() })).catch((e) => { regErr = e; });
         // ตรวจว่าเครื่องนี้ลงทะเบียนสำเร็จจริง (คีย์ผิด/ถูกยกเลิก จะไม่มีเอกสารนี้)
-        const ok = await getDoc(doc(db, "staffDevices", user.uid)).then((s) => s.exists()).catch(() => false);
-        if (!ok) { lsSet("staffKey", null); return reject(new Error("no-key")); }
+        let ok;
+        try { ok = (await limit(getDoc(ref))).exists(); }
+        catch (e) { return reject(e); } // เน็ตมีปัญหา: เก็บคีย์ไว้ ให้ลองใหม่ได้
+        if (!ok) {
+          if (regErr && regErr.code !== "permission-denied") return reject(regErr);
+          lsSet("staffKey", null);
+          return reject(new Error("no-key"));
+        }
       }
       resolve(user);
     });

@@ -45,8 +45,11 @@
   <div class="top"><b>💰 ลงยอดบริจาค (หน้างาน)</b><span id="who">…</span></div>
   <div class="container">
     <div class="card gate" id="gate" hidden>
-      <h2>เครื่องนี้ยังไม่มีสิทธิ์เจ้าหน้าที่</h2>
+      <h2 id="gateT">เครื่องนี้ยังไม่มีสิทธิ์เจ้าหน้าที่</h2>
       <p>เปิด "ลิงก์เจ้าหน้าที่" (ลิงก์หลังบ้านที่มี #k=…) ในเบราว์เซอร์นี้ครั้งหนึ่งก่อน แล้วกลับมาเปิดหน้านี้ใหม่</p>
+      <p>ถ้าเปิดจากใน LINE / Facebook / Discord ให้กดเมนู ⋯ แล้วเลือก "เปิดในเบราว์เซอร์" (Chrome / Safari) ก่อน</p>
+      <button type="button" class="save" onclick="location.reload()">🔄 ลองใหม่</button>
+      <p id="gateErr" style="font-size:.85rem;color:var(--muted)"></p>
     </div>
 
     <form class="card" id="form" hidden autocomplete="off">
@@ -92,7 +95,7 @@
   <script type="module">
     import { db, doc, getDoc, writeBatch, serverTimestamp } from "./assets/js/firebase.js?v=25";
     import { escapeHtml } from "./assets/js/common.js?v=25";
-    import { staffSignIn } from "./assets/js/staff-auth.js?v=1";
+    import { staffSignIn } from "./assets/js/staff-auth.js?v=2";
 
     const $ = (s) => document.querySelector(s);
     const $$ = (s) => [...document.querySelectorAll(s)];
@@ -203,6 +206,10 @@
     } catch (e) {
       $("#gate").hidden = false;
       $("#who").textContent = "";
+      if (e.message !== "no-key") {
+        $("#gateT").textContent = "เชื่อมต่อไม่สำเร็จ";
+        $("#gateErr").textContent = "เช็กอินเทอร์เน็ตแล้วกดลองใหม่ · สาเหตุ: " + (e.code || e.message);
+      }
     }
   </script>
 </body>
