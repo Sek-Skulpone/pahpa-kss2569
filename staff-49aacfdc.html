@@ -88,6 +88,8 @@
     .ledger .small, .ledger-sum .small { font-size: .82rem; }
     .ledger tr.done td { background: #f3f8f5; }
     .ledger tr.done .nm { color: var(--muted); }
+    .ledger tr.cut td, .cutline { background: #fff3cd; color: #7a5200; font: 500 1rem/1.5 Kanit; text-align: center; border-top: 4px dashed #d9a21b; border-bottom: 4px dashed #d9a21b; padding: 10px 8px; }
+    .cutline { grid-column: 1 / -1; }
     .ledger input.inbook { width: 24px; height: 24px; accent-color: var(--green); }
     .ledger-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.05rem; }
     .ledger-total strong { font: 500 1.6rem Kanit; color: var(--green-dark); }
@@ -222,6 +224,6 @@
   <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-  <script type="module" src="assets/js/admin.js?v=36"></script>
+  <script type="module" src="assets/js/admin.js?v=37"></script>
 </body>
 </html>

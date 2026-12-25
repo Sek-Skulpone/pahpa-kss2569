@@ -11,7 +11,7 @@ import {
 import { SHIRT_SIZES, DEFAULT_SETTINGS } from "./config.js?v=25";
 import { renderThanksCard, canvasToBlob, saveImage } from "./thanks-card.js?v=26";
 import { renderGoalCard } from "./goal-card.js?v=26";
-import { renderLedger, payGroup, PAY_GROUP_LABEL } from "./ledger.js?v=25";
+import { renderLedger, payGroup, PAY_GROUP_LABEL, isAfterCut, cutTime } from "./ledger.js?v=26";
 import { renderReconcile } from "./reconcile.js?v=1";
 import { renderSchools } from "./schools.js?v=3";
 import { renderShops, watchShops, shopMoney } from "./shops.js?v=3";
@@ -35,6 +35,7 @@ setTimeout(() => {
 }, 10000);
 
 let settings = { ...DEFAULT_SETTINGS };
+let ledgerCut = 0, unsubCut = null; // เส้นกั้น "ลงสมุดถึงตรงนี้"
 let orders = [];
 let currentTab = "overview";
 let unsub = null;
@@ -100,6 +101,13 @@ async function startApp(user) {
   $("#btn-logout").hidden = user.isAnonymous;
   $("#who").textContent = user.isAnonymous ? "เจ้าหน้าที่" : user.email || user.displayName || "";
   settings = await loadSettings();
+
+  unsubCut?.();
+  unsubCut = onSnapshot(doc(db, "settings", "ledgerCut"), (d) => {
+    const at = d.data({ serverTimestamps: "estimate" })?.at;
+    ledgerCut = at?.toMillis ? at.toMillis() : 0;
+    if (["ledger", "donation"].includes(currentTab)) render();
+  }, (e) => console.warn("ledgerCut", e));
 
   firstLoad = true;
   unsub = onSnapshot(
@@ -192,7 +200,7 @@ function render() {
   $("#tab-list").hidden = !["shirt", "ticket", "donation"].includes(currentTab);
   if (currentTab === "overview") renderOverview();
   else if (currentTab === "settings") renderSettings();
-  else if (currentTab === "ledger") renderLedger($("#tab-ledger"), { orders, isPaid, settings, syncPublicDonor, openModal, closeModal });
+  else if (currentTab === "ledger") renderLedger($("#tab-ledger"), { orders, isPaid, cut: ledgerCut, settings, syncPublicDonor, openModal, closeModal });
   else if (currentTab === "recon") renderReconcile($("#tab-recon"), { orders, syncPublicDonor, openModal, closeModal, openOrder, statusBy: () => auth.currentUser?.email || "เจ้าหน้าที่" });
   else if (currentTab === "schools") renderSchools($("#tab-schools"), { orders, settings, syncPublicDonor, openModal, closeModal, openOrder, statusBy: () => auth.currentUser?.email || "เจ้าหน้าที่" });
   else if (currentTab === "shops") renderShops($("#tab-shops"), { openModal, closeModal, statusBy: () => auth.currentUser?.email || "เจ้าหน้าที่" });
@@ -357,7 +365,12 @@ function renderList() {
   $("#f-pay").style.display = currentTab === "donation" ? "flex" : "none";
   const list = filtered();
   $("#list-sum").textContent = `${list.length} รายการ · รวม ${baht(list.reduce((a, o) => a + (o.total || 0), 0))} บาท`;
-  $("#orders").innerHTML = list.map((o) => `
+  // แท็บบริจาค: รายการใหม่อยู่บนสุด แล้วขีดเส้นกั้นกับที่ลงสมุดไปแล้ว
+  const isNew = (o) => currentTab === "donation" && isAfterCut(o, ledgerCut);
+  const fresh = list.filter(isNew);
+  const line = currentTab === "donation" && ledgerCut && list.length
+    ? `<div class="cutline">${fresh.length ? `⬆️ รายการใหม่ ${fresh.length} รายการ รวม ${baht(fresh.reduce((a, o) => a + (o.total || 0), 0))} บาท` : "ยังไม่มีรายการใหม่"}<br>✂️ ลงสมุดถึงตรงนี้ (${cutTime(ledgerCut)})</div>` : "";
+  const card = (o) => `
     <div class="order ${o.status}" data-id="${o.id}">
       <div class="top">
         <div class="name">${escapeHtml(o.fullName)}</div>
@@ -366,7 +379,8 @@ function renderList() {
       <div class="meta">${escapeHtml(o.code)} · ${fmtTime(o.createdAt)}${o.phone ? " · " + escapeHtml(o.phone) : ""}</div>
       <div class="meta">${escapeHtml(o.type === "donation" ? [o.position, o.workplace].filter(Boolean).join(" · ") : orderSummaryText(o))}</div>
       <div style="margin-top:4px"><span class="chip ${o.status}">${STATUS_LABEL[o.status]}</span>${o.delivery === "post" ? '<span class="chip post">ไปรษณีย์</span>' : ""}${o.hasPhoto ? '<span class="chip">มีรูป</span>' : ""}${o.payMethod === "เงินสด" && o.source !== "manual" ? '<span class="chip">💵 จ่ายที่ รร.</span>' : o.payMethod === "เงินสด" ? '<span class="chip">💵 เงินสด</span>' : o.hasSlip === false ? '<span class="chip rejected">ไม่แนบสลิป</span>' : ""}${o.type === "donation" && o.allowPublish === false ? '<span class="chip">ไม่ต้องการป้าย</span>' : ""}</div>
-    </div>`).join("") || `<p class="hint">ไม่มีรายการ</p>`;
+    </div>`;
+  $("#orders").innerHTML = fresh.map(card).join("") + line + list.filter((o) => !isNew(o)).map(card).join("") || `<p class="hint">ไม่มีรายการ</p>`;
   $$("#orders .order").forEach((el) => (el.onclick = () => openOrder(el.dataset.id)));
 }
 

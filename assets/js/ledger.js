@@ -54,6 +54,21 @@ function groupTotals(list) {
   list.forEach((o) => { const k = payGroup(o); g[k][0] += 1; g[k][1] += amountOf(o); });
   return g;
 }
+// ---------- เส้นกั้น "ลงสมุดถึงตรงนี้" (ใช้ร่วมกันทุกเครื่อง: settings/ledgerCut) ----------
+// รายการใหม่ = ลงยอด หรือกดยืนยันสลิป หลังเวลาที่ขีดเส้น
+export function isAfterCut(o, cut) {
+  if (!cut) return false;
+  const t = [o.createdAt, o.statusAt].map((x) => (x?.toMillis ? x.toMillis() : x === null ? 9e15 : 0));
+  return Math.max(...t) > cut;
+}
+export const cutTime = (cut) => new Date(cut).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " น.";
+async function setCut() {
+  if (!confirm("ขีดเส้นใหม่ตรงนี้?\n\nรายการทั้งหมดที่มีอยู่ตอนนี้จะอยู่เหนือเส้น (ลงสมุดแล้ว)\nรายการที่เข้ามาหลังจากนี้จะอยู่ใต้เส้น")) return;
+  try {
+    await setDoc(doc(db, "settings", "ledgerCut"), { at: serverTimestamp() });
+    toast("ขีดเส้นแล้ว", "ok");
+  } catch (e) { toast("ไม่สำเร็จ: " + e.message, "err"); }
+}
 const subtitle = (o) => [o.position, o.workplace].filter(Boolean).join(" / ");
 
 function rows() {
@@ -64,7 +79,7 @@ function rows() {
     .filter((o) => (opt.notInBook ? !o.inBook : true))
     .filter((o) => !opt.pay || payGroup(o) === opt.pay)
     .filter((o) => !q || [o.fullName, o.position, o.workplace, o.code, o.phone].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => (a.createdAt?.toMillis?.() ?? 9e15) - (b.createdAt?.toMillis?.() ?? 9e15));
+    .sort((a, b) => isAfterCut(a, ctx.cut) - isAfterCut(b, ctx.cut) || (a.createdAt?.toMillis?.() ?? 9e15) - (b.createdAt?.toMillis?.() ?? 9e15));
 }
 
 // ---------- UI ----------
@@ -91,6 +106,7 @@ export function renderLedger(box, context) {
         <button class="btn btn-sm btn-primary" id="lg-add">➕ เพิ่มรายการ (เงินสด/หน้างาน)</button>
         <button class="btn btn-sm btn-outline" id="lg-print">🖨️ พิมพ์</button>
         <button class="btn btn-sm btn-outline" id="lg-csv">⬇️ Excel (CSV)</button>
+        <button class="btn btn-sm btn-gold" id="lg-cut">✂️ ขีดเส้นใหม่ตรงนี้</button>
         <button class="btn btn-sm btn-outline" id="lg-markall">✓ ลงสมุดแล้วทั้งหมดที่แสดง</button>
       </div>
       <div class="card" style="padding:0;overflow:hidden">
@@ -105,6 +121,7 @@ export function renderLedger(box, context) {
     $("#lg-print").onclick = printLedger;
     $("#lg-csv").onclick = exportCsv;
     $("#lg-markall").onclick = markAll;
+    $("#lg-cut").onclick = setCut;
   }
   draw();
 }
@@ -112,10 +129,13 @@ export function renderLedger(box, context) {
 function draw() {
   const list = rows();
   let running = 0;
+  const fresh = list.filter((o) => isAfterCut(o, ctx.cut));
+  const cutRow = () => `<tr class="cut"><td colspan="7">✂️ ลงสมุดถึงตรงนี้ (${cutTime(ctx.cut)}) · ยอดสะสม ${baht(running)} บาท<br>${fresh.length ? `⬇️ รายการใหม่ ${fresh.length} รายการ รวม ${baht(fresh.reduce((a, o) => a + amountOf(o), 0))} บาท` : "ยังไม่มีรายการใหม่"}</td></tr>`;
   const body = list.map((o, i) => {
     const amt = Number(o.amount ?? o.total) || 0;
+    const line = o === fresh[0] ? cutRow() : "";
     running += amt;
-    return `<tr class="${o.inBook ? "done" : ""}">
+    return `${line}<tr class="${o.inBook ? "done" : ""}">
       <td class="c">${i + 1}</td>
       <td class="nowrap">${fmtDate(o.createdAt)}</td>
       <td><div class="nm">${escapeHtml(o.fullName)}</div>${subtitle(o) ? `<div class="sub">${escapeHtml(subtitle(o))}</div>` : ""}
@@ -126,7 +146,7 @@ function draw() {
       <td class="c muted small">${escapeHtml(channel(o))}</td>
       <td class="c"><input type="checkbox" class="inbook" data-id="${o.id}" ${o.inBook ? "checked" : ""} aria-label="ลงสมุดแล้ว"></td>
     </tr>`;
-  }).join("");
+  }).join("") + (ctx.cut && list.length && !fresh.length ? cutRow() : "");
   $("#lg-table").innerHTML = `
     <thead><tr><th class="c">ที่</th><th>วันที่</th><th>ชื่อ - สกุล / หน่วยงาน / โทร</th><th class="r">จำนวนเงิน</th><th class="r">ยอดสะสม</th><th class="c">ช่องทาง</th><th class="c">ลงสมุด</th></tr></thead>
     <tbody>${body || `<tr><td colspan="7" class="c muted" style="padding:24px">ยังไม่มีรายการ</td></tr>`}</tbody>`;
@@ -180,10 +200,12 @@ function printLedger() {
   const s = ctx.settings;
   const list = rows();
   let running = 0;
+  const firstNew = list.find((o) => isAfterCut(o, ctx.cut));
   const trs = list.map((o, i) => {
     const amt = Number(o.amount ?? o.total) || 0;
+    const line = o === firstNew ? `<tr><td colspan="7" class="c" style="border-top:3px solid #000;font-weight:700">ลงสมุดถึงตรงนี้ (${cutTime(ctx.cut)}) ยอดสะสม ${baht(running)} บาท — รายการใหม่ต่อจากนี้</td></tr>` : "";
     running += amt;
-    return `<tr><td class="c">${i + 1}</td><td>${fmtDate(o.createdAt)}</td><td>${escapeHtml(o.fullName)}</td>
+    return `${line}<tr><td class="c">${i + 1}</td><td>${fmtDate(o.createdAt)}</td><td>${escapeHtml(o.fullName)}</td>
       <td>${escapeHtml(subtitle(o))}</td><td class="nowrap">${escapeHtml(o.phone || "")}</td><td class="r">${baht(amt)}</td><td class="c">${escapeHtml(channel(o))}</td></tr>`;
   }).join("");
   const w = window.open("", "_blank");
